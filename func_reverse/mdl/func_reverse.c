@@ -22,7 +22,7 @@ void func_reverse(
         return;
     }
     *o_inf = 0;
-    long long x = i_x & ((1LL << IN_WIDTH)- 1LL);
+    long long x = i_x & ((1LL << IN_WIDTH) - 1LL);
     int msb_pos = 0;
     int i;
     for (i = 0; i < IN_WIDTH; i++){
@@ -34,13 +34,6 @@ void func_reverse(
     int k_left  = (FRAC_WIDTH - 1) - msb_pos;
     int shift_right = (msb_pos >= FRAC_WIDTH);
     int shift_k = shift_right ? k_right : k_left;
-
-    long long norm;
-    if (shift_right)
-        norm = x >> shift_k;
-    else
-        norm = x << shift_k;
-
 
     const int lut_aw = 11;
     long long addr_comb = 0;
@@ -60,13 +53,14 @@ void func_reverse(
         }
     }
 
+    long long addr1 = (addr_comb == 2047) ? 2047 : (addr_comb + 1);
     double x0 = (2048.0 + (double)addr_comb) / 4096.0;
-    double x1 = (2048.0 + (double)addr_comb + 1.0) / 4096.0;
+    double x1 = (2048.0 + (double)addr1) / 4096.0;
 
-    long long a0 = (long long)(round((1.0 / x0) * 65536.0));
+    long long a0 = (long long)((1.0 / x0) * 65536.0 + 0.5);
     a0 &= (1LL << 18) - 1;
 
-    long long a1 = (long long)(round((1.0 / x1) * 65536.0));
+    long long a1 = (long long)((1.0 / x1) * 65536.0 + 0.5);
     a1 &= (1LL << 18) - 1;
 
     long long interp;
