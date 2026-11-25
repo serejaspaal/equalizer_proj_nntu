@@ -2,8 +2,8 @@
 module cmult_matrix_on_real_tb;
     parameter int DET_WIDTH = 16;
     parameter int M_WIDTH = 16;
-    parameter int W_WIDTH = 29;
-    parameter int W_CLIP  = 3;
+    parameter int W_WIDTH = 32;
+    parameter int W_CLIP  = 0;
     parameter int USE_DSP_VALUE = 1;
 
     typedef struct {
