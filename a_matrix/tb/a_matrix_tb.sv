@@ -9,8 +9,18 @@ typedef struct {
     longint signed h21_im;
     longint signed h22_re;
     longint signed h22_im;
+} h_matrix_t;
+
+typedef struct {
     longint signed c11;
     longint signed c22;
+} c_matrix_t;
+
+typedef struct {
+    longint signed a11;
+    longint signed a22;
+    longint signed a12_re;
+    longint signed a12_im;
 } a_matrix_t;
 
 import "DPI-C" function real set_disp(input int idx);
@@ -24,15 +34,13 @@ import "DPI-C" function void next_sample(
 );
 
 import "DPI-C" function void a_matrix(
-    input a_matrix_t mat,
+    input h_matrix_t h_mat,
+    input c_matrix_t c_mat,
     input int h_width,
     input int c_width,
     input int a_width,
     input int point_pos,
-    output longint o_a11,
-    output longint o_a22,
-    output longint o_a12_re,
-    output longint o_a12_im,
+    output a_matrix_t o_mat,
     output int sat_a11,
     output int sat_a22,
     output int sat_a12_re,
@@ -92,12 +100,9 @@ module a_matrix_tb;
     real rh22r, rh22i;
     real rc11, rc22;
 
-    a_matrix_t mat;
-
-    longint ref_a11;
-    longint ref_a22;
-    longint ref_a12_re;
-    longint ref_a12_im;
+    h_matrix_t h_mat;
+    c_matrix_t c_mat;
+    a_matrix_t ref_mat;
 
     int ref_sat_a11;
     int ref_sat_a22;
@@ -188,38 +193,36 @@ module a_matrix_tb;
             i_c11 = C_WIDTH'($rtoi(rc11 * C_SCALE));
             i_c22 = C_WIDTH'($rtoi(rc22 * C_SCALE));
 
-            mat.h11_re = $signed(i_h11_re);
-            mat.h11_im = $signed(i_h11_im);
-            mat.h12_re = $signed(i_h12_re);
-            mat.h12_im = $signed(i_h12_im);
-            mat.h21_re = $signed(i_h21_re);
-            mat.h21_im = $signed(i_h21_im);
-            mat.h22_re = $signed(i_h22_re);
-            mat.h22_im = $signed(i_h22_im);
+            h_mat.h11_re = $signed(i_h11_re);
+            h_mat.h11_im = $signed(i_h11_im);
+            h_mat.h12_re = $signed(i_h12_re);
+            h_mat.h12_im = $signed(i_h12_im);
+            h_mat.h21_re = $signed(i_h21_re);
+            h_mat.h21_im = $signed(i_h21_im);
+            h_mat.h22_re = $signed(i_h22_re);
+            h_mat.h22_im = $signed(i_h22_im);
 
-            mat.c11 = i_c11;
-            mat.c22 = i_c22;
+            c_mat.c11 = i_c11;
+            c_mat.c22 = i_c22;
 
             a_matrix(
-                mat,
+                h_mat,
+                c_mat,
                 H_WIDTH,
                 C_WIDTH,
                 A_WIDTH,
                 POINT_POS,
-                ref_a11,
-                ref_a22,
-                ref_a12_re,
-                ref_a12_im,
+                ref_mat,
                 ref_sat_a11,
                 ref_sat_a22,
                 ref_sat_a12_re,
                 ref_sat_a12_im
             );
 
-            expected_a11[sent] = ref_a11;
-            expected_a22[sent] = ref_a22;
-            expected_a12_re[sent] = ref_a12_re;
-            expected_a12_im[sent] = ref_a12_im;
+            expected_a11[sent] = ref_mat.a11;
+            expected_a22[sent] = ref_mat.a22;
+            expected_a12_re[sent] = ref_mat.a12_re;
+            expected_a12_im[sent] = ref_mat.a12_im;
 
             expected_sat_a11[sent] = ref_sat_a11;
             expected_sat_a22[sent] = ref_sat_a22;

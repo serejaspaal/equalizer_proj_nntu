@@ -39,10 +39,7 @@ add wave -noupdate -radix binary /a_matrix_tb/o_sat_a22
 add wave -noupdate -radix binary /a_matrix_tb/o_sat_a12_re
 add wave -noupdate -radix binary /a_matrix_tb/o_sat_a12_im
 
-add wave -noupdate -radix decimal /a_matrix_tb/ref_a11
-add wave -noupdate -radix decimal /a_matrix_tb/ref_a22
-add wave -noupdate -radix decimal /a_matrix_tb/ref_a12_re
-add wave -noupdate -radix decimal /a_matrix_tb/ref_a12_im
+add wave -noupdate -radix decimal /a_matrix_tb/ref_mat
 
 add wave -noupdate -radix decimal /a_matrix_tb/ref_sat_a11
 add wave -noupdate -radix decimal /a_matrix_tb/ref_sat_a22
