@@ -17,27 +17,36 @@ module w_matrix_tb;
     parameter int W_CLIP              = 15;
 
     typedef struct {
+        longint a11;
+        longint a22;
+        longint a12_re;
+        longint a12_im;
+    } a_matrix_t;
+
+    typedef struct {
         longint h11_re, h11_im;
         longint h12_re, h12_im;
         longint h21_re, h21_im;
         longint h22_re, h22_im;
-        longint a11, a22;
-        longint a12_re, a12_im;
-    } w_matrix_in_t;
+    } h_matrix_t;
 
     typedef struct {
         longint w11_re, w11_im;
         longint w12_re, w12_im;
         longint w21_re, w21_im;
         longint w22_re, w22_im;
-        int     sat_w11_re, sat_w11_im;
-        int     sat_w12_re, sat_w12_im;
-        int     sat_w21_re, sat_w21_im;
-        int     sat_w22_re, sat_w22_im;
-    } w_matrix_out_t;
+    } w_matrix_t;
+
+    typedef struct {
+        int sat_w11_re, sat_w11_im;
+        int sat_w12_re, sat_w12_im;
+        int sat_w21_re, sat_w21_im;
+        int sat_w22_re, sat_w22_im;
+    } w_matrix_sat_t;
 
     import "DPI-C" function void w_matrix(
-        input  w_matrix_in_t  in,
+        input  h_matrix_t     h,
+        input  a_matrix_t     a,
         input  int            a_width,
         input  int            h_width,
         input  int            det_width,
@@ -51,14 +60,15 @@ module w_matrix_tb;
         input  int            m_clip,
         input  int            w_width,
         input  int            w_clip,
-        output w_matrix_out_t out
+        output w_matrix_t     w,
+        output w_matrix_sat_t sat
     );
 
     logic clk = 0;
     logic rst = 0;
 
     logic i_stb = 0;
-    logic o_stb = 0;
+    logic o_stb;
 
     logic signed [H_WIDTH-1:0] i_h11_re, i_h11_im;
     logic signed [H_WIDTH-1:0] i_h12_re, i_h12_im;
@@ -225,8 +235,10 @@ module w_matrix_tb;
     end
 
     localparam int NUM_TESTS = 16;
-    w_matrix_in_t  tests[NUM_TESTS];
-    w_matrix_out_t c_expected[NUM_TESTS];
+    h_matrix_t     tests_h[NUM_TESTS];
+    a_matrix_t     tests_a[NUM_TESTS];
+    w_matrix_t     c_exp_w[NUM_TESTS];
+    w_matrix_sat_t c_exp_sat[NUM_TESTS];
 
     typedef struct {
         logic signed [W_WIDTH-1:0] w11_re, w11_im;
@@ -243,30 +255,30 @@ module w_matrix_tb;
 
     initial begin
         for (int i = 0; i < NUM_TESTS; i++) begin
-            tests[i].h11_re = 16'sd256; tests[i].h11_im = 16'sd0;
-            tests[i].h12_re = 16'sd0;   tests[i].h12_im = 16'sd0;
-            tests[i].h21_re = 16'sd0;   tests[i].h21_im = 16'sd0;
-            tests[i].h22_re = 16'sd256; tests[i].h22_im = 16'sd0;
+            tests_h[i].h11_re = 16'sd256; tests_h[i].h11_im = 16'sd0;
+            tests_h[i].h12_re = 16'sd0;   tests_h[i].h12_im = 16'sd0;
+            tests_h[i].h21_re = 16'sd0;   tests_h[i].h21_im = 16'sd0;
+            tests_h[i].h22_re = 16'sd256; tests_h[i].h22_im = 16'sd0;
             if (i < 4) begin
-                tests[i].a11    = $urandom_range(1, 16);
-                tests[i].a22    = $urandom_range(1, 16);
-                tests[i].a12_re = $urandom_range(1, 4);
-                tests[i].a12_im = $urandom_range(1, 4);
+                tests_a[i].a11    = $urandom_range(1, 16);
+                tests_a[i].a22    = $urandom_range(1, 16);
+                tests_a[i].a12_re = $urandom_range(1, 4);
+                tests_a[i].a12_im = $urandom_range(1, 4);
             end else if (i < 8) begin
-                tests[i].a11    = $urandom_range(16, 256) * 4;
-                tests[i].a22    = $urandom_range(16, 256) * 4;
-                tests[i].a12_re = $urandom_range(16, 256) / 4;
-                tests[i].a12_im = $urandom_range(16, 256) / 4;
+                tests_a[i].a11    = $urandom_range(16, 256) * 4;
+                tests_a[i].a22    = $urandom_range(16, 256) * 4;
+                tests_a[i].a12_re = $urandom_range(16, 256) / 4;
+                tests_a[i].a12_im = $urandom_range(16, 256) / 4;
             end else if (i < 12) begin
-                tests[i].a11    = $urandom_range(256, 4096) * 4;
-                tests[i].a22    = $urandom_range(256, 4096) * 4;
-                tests[i].a12_re = $urandom_range(256, 4096) / 4;
-                tests[i].a12_im = $urandom_range(256, 4096) / 4;
+                tests_a[i].a11    = $urandom_range(256, 4096) * 4;
+                tests_a[i].a22    = $urandom_range(256, 4096) * 4;
+                tests_a[i].a12_re = $urandom_range(256, 4096) / 4;
+                tests_a[i].a12_im = $urandom_range(256, 4096) / 4;
             end else begin
-                tests[i].a11    = $urandom_range(4096, 65535);
-                tests[i].a22    = $urandom_range(4096, 65535);
-                tests[i].a12_re = $urandom_range(4096, 16393);
-                tests[i].a12_im = $urandom_range(4096, 16393);
+                tests_a[i].a11    = $urandom_range(4096, 65535);
+                tests_a[i].a22    = $urandom_range(4096, 65535);
+                tests_a[i].a12_re = $urandom_range(4096, 16393);
+                tests_a[i].a12_im = $urandom_range(4096, 16393);
             end
         end
     end
@@ -293,27 +305,29 @@ module w_matrix_tb;
             begin
                 i_stb = 1;
                 for (test_idx = 0; test_idx < NUM_TESTS; test_idx++) begin
-                    i_h11_re = tests[test_idx].h11_re[H_WIDTH-1:0];
-                    i_h11_im = tests[test_idx].h11_im[H_WIDTH-1:0];
-                    i_h12_re = tests[test_idx].h12_re[H_WIDTH-1:0];
-                    i_h12_im = tests[test_idx].h12_im[H_WIDTH-1:0];
-                    i_h21_re = tests[test_idx].h21_re[H_WIDTH-1:0];
-                    i_h21_im = tests[test_idx].h21_im[H_WIDTH-1:0];
-                    i_h22_re = tests[test_idx].h22_re[H_WIDTH-1:0];
-                    i_h22_im = tests[test_idx].h22_im[H_WIDTH-1:0];
-                    i_a11    = tests[test_idx].a11[A_WIDTH-1:0];
-                    i_a22    = tests[test_idx].a22[A_WIDTH-1:0];
-                    i_a12_re = tests[test_idx].a12_re[A_WIDTH-1:0];
-                    i_a12_im = tests[test_idx].a12_im[A_WIDTH-1:0];
+                    i_h11_re = tests_h[test_idx].h11_re[H_WIDTH-1:0];
+                    i_h11_im = tests_h[test_idx].h11_im[H_WIDTH-1:0];
+                    i_h12_re = tests_h[test_idx].h12_re[H_WIDTH-1:0];
+                    i_h12_im = tests_h[test_idx].h12_im[H_WIDTH-1:0];
+                    i_h21_re = tests_h[test_idx].h21_re[H_WIDTH-1:0];
+                    i_h21_im = tests_h[test_idx].h21_im[H_WIDTH-1:0];
+                    i_h22_re = tests_h[test_idx].h22_re[H_WIDTH-1:0];
+                    i_h22_im = tests_h[test_idx].h22_im[H_WIDTH-1:0];
+                    i_a11    = tests_a[test_idx].a11[A_WIDTH-1:0];
+                    i_a22    = tests_a[test_idx].a22[A_WIDTH-1:0];
+                    i_a12_re = tests_a[test_idx].a12_re[A_WIDTH-1:0];
+                    i_a12_im = tests_a[test_idx].a12_im[A_WIDTH-1:0];
 
                     // Расчет эталона на Си-модели
                     w_matrix(
-                        tests[test_idx],
+                        tests_h[test_idx],
+                        tests_a[test_idx],
                         A_WIDTH, H_WIDTH, DET_WIDTH, FRAC_WIDTH,
                         USE_INTRP, INTRP_WIDTH,
                         DET_INV_WIDTH, DET_INV_ROUND_WIDTH, DET_INV_CLIP_WIDTH,
                         M_WIDTH, M_CLIP, W_WIDTH, W_CLIP,
-                        c_expected[test_idx]
+                        c_exp_w[test_idx],
+                        c_exp_sat[test_idx]
                     );
 
                     @(posedge clk);
@@ -349,7 +363,7 @@ module w_matrix_tb;
 
         $display("=== TESTBENCH ===");
         for (test_idx = 0; test_idx < NUM_TESTS; test_idx++) begin
-            check_outputs(test_idx, rtl_captured[test_idx], c_expected[test_idx]);
+            check_outputs(test_idx, rtl_captured[test_idx], c_exp_w[test_idx], c_exp_sat[test_idx]);
         end
 
         $display("\n==========================================");
@@ -361,27 +375,32 @@ module w_matrix_tb;
         $display("==========================================\n");
     end
 
-    task automatic check_outputs(input int idx, input rtl_out_t rtl, input w_matrix_out_t exp);
+    task automatic check_outputs(
+        input int            idx,
+        input rtl_out_t      rtl,
+        input w_matrix_t     exp_w,
+        input w_matrix_sat_t exp_sat
+    );
         int local_errors = 0;
 
-        if (rtl.w11_re !== exp.w11_re[W_WIDTH-1:0] || rtl.w11_im !== exp.w11_im[W_WIDTH-1:0] ||
-            rtl.w12_re !== exp.w12_re[W_WIDTH-1:0] || rtl.w12_im !== exp.w12_im[W_WIDTH-1:0] ||
-            rtl.w21_re !== exp.w21_re[W_WIDTH-1:0] || rtl.w21_im !== exp.w21_im[W_WIDTH-1:0] ||
-            rtl.w22_re !== exp.w22_re[W_WIDTH-1:0] || rtl.w22_im !== exp.w22_im[W_WIDTH-1:0]) begin
+        if (rtl.w11_re !== exp_w.w11_re[W_WIDTH-1:0] || rtl.w11_im !== exp_w.w11_im[W_WIDTH-1:0] ||
+            rtl.w12_re !== exp_w.w12_re[W_WIDTH-1:0] || rtl.w12_im !== exp_w.w12_im[W_WIDTH-1:0] ||
+            rtl.w21_re !== exp_w.w21_re[W_WIDTH-1:0] || rtl.w21_im !== exp_w.w21_im[W_WIDTH-1:0] ||
+            rtl.w22_re !== exp_w.w22_re[W_WIDTH-1:0] || rtl.w22_im !== exp_w.w22_im[W_WIDTH-1:0]) begin
             $error("  ERROR [Test %0d] W mismatch:\n    RTL: (%0d,%0d) (%0d,%0d) (%0d,%0d) (%0d,%0d)\n    EXP: (%0d,%0d) (%0d,%0d) (%0d,%0d) (%0d,%0d)",
                 idx,
                 rtl.w11_re, rtl.w11_im, rtl.w12_re, rtl.w12_im, rtl.w21_re, rtl.w21_im, rtl.w22_re, rtl.w22_im,
-                $signed(exp.w11_re[W_WIDTH-1:0]), $signed(exp.w11_im[W_WIDTH-1:0]),
-                $signed(exp.w12_re[W_WIDTH-1:0]), $signed(exp.w12_im[W_WIDTH-1:0]),
-                $signed(exp.w21_re[W_WIDTH-1:0]), $signed(exp.w21_im[W_WIDTH-1:0]),
-                $signed(exp.w22_re[W_WIDTH-1:0]), $signed(exp.w22_im[W_WIDTH-1:0]));
+                $signed(exp_w.w11_re[W_WIDTH-1:0]), $signed(exp_w.w11_im[W_WIDTH-1:0]),
+                $signed(exp_w.w12_re[W_WIDTH-1:0]), $signed(exp_w.w12_im[W_WIDTH-1:0]),
+                $signed(exp_w.w21_re[W_WIDTH-1:0]), $signed(exp_w.w21_im[W_WIDTH-1:0]),
+                $signed(exp_w.w22_re[W_WIDTH-1:0]), $signed(exp_w.w22_im[W_WIDTH-1:0]));
             local_errors++;
         end
 
-        if (rtl.sat_w11_re !== exp.sat_w11_re[0] || rtl.sat_w11_im !== exp.sat_w11_im[0] ||
-            rtl.sat_w12_re !== exp.sat_w12_re[0] || rtl.sat_w12_im !== exp.sat_w12_im[0] ||
-            rtl.sat_w21_re !== exp.sat_w21_re[0] || rtl.sat_w21_im !== exp.sat_w21_im[0] ||
-            rtl.sat_w22_re !== exp.sat_w22_re[0] || rtl.sat_w22_im !== exp.sat_w22_im[0]) begin
+        if (rtl.sat_w11_re !== exp_sat.sat_w11_re[0] || rtl.sat_w11_im !== exp_sat.sat_w11_im[0] ||
+            rtl.sat_w12_re !== exp_sat.sat_w12_re[0] || rtl.sat_w12_im !== exp_sat.sat_w12_im[0] ||
+            rtl.sat_w21_re !== exp_sat.sat_w21_re[0] || rtl.sat_w21_im !== exp_sat.sat_w21_im[0] ||
+            rtl.sat_w22_re !== exp_sat.sat_w22_re[0] || rtl.sat_w22_im !== exp_sat.sat_w22_im[0]) begin
             $error("  ERROR [Test %0d] SAT flags mismatch!", idx);
             local_errors++;
         end

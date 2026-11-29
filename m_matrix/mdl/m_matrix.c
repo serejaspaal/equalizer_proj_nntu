@@ -5,24 +5,32 @@ long long sum(int sign, int sub, long long a, long long b, int *udf);
 void round(long long i_data, int in_width, int out_width, int in_signed, int clip_width, long long *o_data, int *o_sat);
 
 typedef struct {
+    long long a11;
+    long long a22;
+    long long a12_re;
+    long long a12_im;
+} a_matrix_t;
+
+typedef struct {
     long long h11_re, h11_im;
     long long h12_re, h12_im;
     long long h21_re, h21_im;
     long long h22_re, h22_im;
-    long long a11, a22;
-    long long a12_re, a12_im;
-} m_matrix_in_t;
+} h_matrix_t;
 
 typedef struct {
     long long m11_re, m11_im;
     long long m12_re, m12_im;
     long long m21_re, m21_im;
     long long m22_re, m22_im;
+} m_matrix_t;
+
+typedef struct {
     int sat_m11_re, sat_m11_im;
     int sat_m12_re, sat_m12_im;
     int sat_m21_re, sat_m21_im;
     int sat_m22_re, sat_m22_im;
-} m_matrix_out_t;
+} m_matrix_sat_t;
 
 static void top_block_m_matrix(
     long long h1_re, long long h1_im,
@@ -71,40 +79,42 @@ static void bot_block_m_matrix(
 }
 
 void m_matrix(
-    const m_matrix_in_t *in,
+    const h_matrix_t *h,
+    const a_matrix_t *a,
     int a_width,
     int h_width,
     int m_width,
     int m_clip,
-    m_matrix_out_t *out
+    m_matrix_t *m,
+    m_matrix_sat_t *sat
 ) {
     int in_round_width = a_width + h_width + 2;
 
     top_block_m_matrix(
-        in->h11_re, in->h11_im, in->h12_re, in->h12_im,
-        in->a22, in->a12_re, in->a12_im,
+        h->h11_re, h->h11_im, h->h12_re, h->h12_im,
+        a->a22, a->a12_re, a->a12_im,
         in_round_width, m_width, m_clip,
-        &out->m11_re, &out->m11_im, &out->sat_m11_re, &out->sat_m11_im
+        &m->m11_re, &m->m11_im, &sat->sat_m11_re, &sat->sat_m11_im
     );
 
     bot_block_m_matrix(
-        in->h11_re, in->h11_im, in->h12_re, in->h12_im,
-        in->a11, in->a12_re, in->a12_im,
+        h->h11_re, h->h11_im, h->h12_re, h->h12_im,
+        a->a11, a->a12_re, a->a12_im,
         in_round_width, m_width, m_clip,
-        &out->m21_re, &out->m21_im, &out->sat_m21_re, &out->sat_m21_im
+        &m->m21_re, &m->m21_im, &sat->sat_m21_re, &sat->sat_m21_im
     );
 
     top_block_m_matrix(
-        in->h21_re, in->h21_im, in->h22_re, in->h22_im,
-        in->a22, in->a12_re, in->a12_im,
+        h->h21_re, h->h21_im, h->h22_re, h->h22_im,
+        a->a22, a->a12_re, a->a12_im,
         in_round_width, m_width, m_clip,
-        &out->m12_re, &out->m12_im, &out->sat_m12_re, &out->sat_m12_im
+        &m->m12_re, &m->m12_im, &sat->sat_m12_re, &sat->sat_m12_im
     );
 
     bot_block_m_matrix(
-        in->h21_re, in->h21_im, in->h22_re, in->h22_im,
-        in->a11, in->a12_re, in->a12_im,
+        h->h21_re, h->h21_im, h->h22_re, h->h22_im,
+        a->a11, a->a12_re, a->a12_im,
         in_round_width, m_width, m_clip,
-        &out->m22_re, &out->m22_im, &out->sat_m22_re, &out->sat_m22_im
+        &m->m22_re, &m->m22_im, &sat->sat_m22_re, &sat->sat_m22_im
     );
 }
