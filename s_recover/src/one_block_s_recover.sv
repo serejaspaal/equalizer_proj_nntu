@@ -4,6 +4,7 @@ module one_block_s_recover #(
     parameter int W_WIDTH = 8,
     parameter int S_WIDTH = 8,
     parameter int SR_WIDTH = W_WIDTH + S_WIDTH + 2,
+    parameter int SR_CLIP = 0,
     parameter int USE_DSP_VALUE = 1
 )(
     input logic clk,
@@ -106,7 +107,7 @@ module one_block_s_recover #(
         .IN_WIDTH(SUM_WIDTH),
         .OUT_WIDTH(SR_WIDTH),
         .IN_SIGNED(1),
-        .CLIP_WIDTH(0)
+        .CLIP_WIDTH(SR_CLIP)
     ) inst_round_re (
         .clk(clk),
         .i_data(sum_re),
@@ -118,7 +119,7 @@ module one_block_s_recover #(
         .IN_WIDTH(SUM_WIDTH),
         .OUT_WIDTH(SR_WIDTH),
         .IN_SIGNED(1),
-        .CLIP_WIDTH(0)
+        .CLIP_WIDTH(SR_CLIP)
     ) inst_round_im (
         .clk(clk),
         .i_data(sum_im),

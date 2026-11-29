@@ -4,7 +4,10 @@ module s_recover_tb;
 
     localparam int W_WIDTH = 16;
     localparam int S_WIDTH = 16;
-    localparam int SR_WIDTH = W_WIDTH + S_WIDTH + 2;
+    localparam int SR_WIDTH = 16;
+    localparam int SR_CLIP = 0;
+    localparam int SUM_WIDTH = W_WIDTH + S_WIDTH + 2;
+    localparam int DROP = SUM_WIDTH - SR_WIDTH - SR_CLIP;
     localparam int USE_DSP_VALUE = 1;
     
     localparam int EXP_STAGE = 5;
@@ -63,6 +66,7 @@ module s_recover_tb;
         input int w_width,
         input int s_width,
         input int sr_width,
+        input int sr_clip,
         output s_rec_t s_rec
     );
 
@@ -109,6 +113,7 @@ module s_recover_tb;
         .W_WIDTH(W_WIDTH),
         .S_WIDTH(S_WIDTH),
         .SR_WIDTH(SR_WIDTH),
+        .SR_CLIP(SR_CLIP),
         .USE_DSP_VALUE(USE_DSP_VALUE)
     ) dut (
         .clk(clk),
@@ -375,43 +380,23 @@ module s_recover_tb;
         rst = 1'b1;
         
         $display("S_RECOVER TESTBENCH");
-        $display("W_WIDTH=%0d  S_WIDTH=%0d  SR_WIDTH=%0d  NUM_TESTS=%0d  EXP_STAGE=%0d",
-                 W_WIDTH, S_WIDTH, SR_WIDTH, NUM_TESTS, EXP_STAGE);
+        $display("W_WIDTH=%0d  S_WIDTH=%0d  SUM_WIDTH=%0d  SR_WIDTH=%0d  SR_CLIP=%0d  DROP=%0d  NUM_TESTS=%0d  EXP_STAGE=%0d",
+                  W_WIDTH, S_WIDTH, SUM_WIDTH, SR_WIDTH, SR_CLIP, DROP, NUM_TESTS, EXP_STAGE);
 
         test_w[0] = '{0, 0, 0, 0, 0, 0, 0, 0};
         test_s[0] = '{0, 0, 0, 0};
 
-        test_w[1] = '{
-            1, 0,
-            0, 0,
-            0, 0,
-            0, 1
-        };
-        test_s[1] = '{10000, 20000, -15000, 25000};
+        test_w[1] = '{256, 0, 0,0, 0,0, -256,0};
+        test_s[1] = '{512,  0, 512,0};
 
-        test_w[2] = '{
-            1, 0,
-            1, 0,
-            1, 0,
-            -1, 0
-        };
-        test_s[2] = '{30000, 0, 25000, 0};
+        test_w[2] = '{256, 0, 0,0, 0,0, -256,0};
+        test_s[2] = '{1536, 0, 1536,0};
 
-        test_w[3] = '{
-             1,  2,
-            -1,  1,
-             2, -1,
-             1,  1
-        };
-        test_s[3] = '{300, 100, 200, -100};
+        test_w[3] = '{0, 256, 0,0, 0,0, 0,-256};
+        test_s[3] = '{512,  0, 512,0};
 
-        test_w[4] = '{
-            -1, 1,
-             0, 0,
-             0, 0,
-            -1, 1
-        };
-        test_s[4] = '{-2000, 3000, 1000, -2000};
+        test_w[4] = '{256, 0, 0,0, 256,0, 0,0};
+        test_s[4] = '{511,  0, 511,0};
 
         test_w[5] = '{
             10000, 0,
@@ -421,8 +406,8 @@ module s_recover_tb;
         };
         test_s[5] = '{20000, 30000, 10000, 10000};
 
-        test_w[6] = '{0, 0, 0, 0, 0, 0, 0, 0};
-        test_s[6] = '{7000, 3000, -4000, 5000};
+        test_w[6] = '{0, 256, 0,0, 0,0, 0,-256};
+        test_s[6] = '{1536, 0, 1536,0};
 
         test_w[7] = '{
             W_MAX, W_MAX,
@@ -447,6 +432,7 @@ module s_recover_tb;
                 W_WIDTH,
                 S_WIDTH,
                 SR_WIDTH,
+                SR_CLIP,
                 c_rec
             );
 

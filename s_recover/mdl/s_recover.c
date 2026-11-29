@@ -67,6 +67,7 @@ static void one_block_s_recover(
     int w_width,
     int s_width,
     int sr_width,
+    int sr_clip,
 
     long long *o_s_re,
     long long *o_s_im,
@@ -87,8 +88,8 @@ static void one_block_s_recover(
     sum_re = sum(1, 0, cmult1_re, cmult2_re, &udf_re);
     sum_im = sum(1, 0, cmult1_im, cmult2_im, &udf_im);
 
-    round(sum_re, sum_width, sr_width, 1, 0, o_s_re, o_sat_re);
-    round(sum_im, sum_width, sr_width, 1, 0, o_s_im, o_sat_im);
+    round(sum_re, sum_width, sr_width, 1, sr_clip, o_s_re, o_sat_re);
+    round(sum_im, sum_width, sr_width, 1, sr_clip, o_s_im, o_sat_im);
 }
 
 void s_recover(
@@ -97,6 +98,7 @@ void s_recover(
     int w_width,
     int s_width,
     int sr_width,
+    int sr_clip,
     s_rec_t *s_rec
 ) {
     one_block_s_recover(
@@ -107,6 +109,7 @@ void s_recover(
         w_width,
         s_width,
         sr_width,
+        sr_clip,
         &s_rec->s11_re, &s_rec->s11_im,
         &s_rec->sat_s11_re, &s_rec->sat_s11_im
     );
@@ -119,6 +122,7 @@ void s_recover(
         w_width,
         s_width,
         sr_width,
+        sr_clip,
         &s_rec->s21_re, &s_rec->s21_im,
         &s_rec->sat_s21_re, &s_rec->sat_s21_im
     );

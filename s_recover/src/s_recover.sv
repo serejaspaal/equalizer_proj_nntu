@@ -4,6 +4,7 @@ module s_recover #(
     parameter int W_WIDTH = 16,
     parameter int S_WIDTH = 16,
     parameter int SR_WIDTH = W_WIDTH + S_WIDTH + 2,
+    parameter int SR_CLIP = 0,
     parameter int USE_DSP_VALUE = 1
 )(
     input logic clk,
@@ -54,6 +55,7 @@ module s_recover #(
         .W_WIDTH(W_WIDTH),
         .S_WIDTH(S_WIDTH),
         .SR_WIDTH(SR_WIDTH),
+        .SR_CLIP(SR_CLIP),
         .USE_DSP_VALUE(USE_DSP_VALUE)
     ) inst_s11 (
         .clk(clk),
@@ -82,6 +84,7 @@ module s_recover #(
         .W_WIDTH(W_WIDTH),
         .S_WIDTH(S_WIDTH),
         .SR_WIDTH(SR_WIDTH),
+        .SR_CLIP(SR_CLIP),
         .USE_DSP_VALUE(USE_DSP_VALUE)
     ) inst_s21 (
         .clk(clk),
