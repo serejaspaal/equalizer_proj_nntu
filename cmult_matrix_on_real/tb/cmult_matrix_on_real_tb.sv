@@ -102,14 +102,14 @@ module cmult_matrix_on_real_tb;
                      o_w22_re !== out_w.w22_re[W_WIDTH-1:0] || o_w22_im !== out_w.w22_im[W_WIDTH-1:0]) begin
             $error("S%0d_ON FAIL: got \n(%0d,%0d)\n(%0d,%0d)\n(%0d,%0d)\n(%0d,%0d)\nexpected\n(%0d,%0d)\n(%0d,%0d)\n(%0d,%0d)\n(%0d,%0d)", test_num,
                    o_w11_re,o_w11_im, o_w12_re,o_w12_im, o_w21_re,o_w21_im, o_w22_re,o_w22_im,
-                   out_w.w11_re[W_WIDTH-1:0],out_w.w11_im[W_WIDTH-1:0], out_w.w12_re[W_WIDTH-1:0],out_w.w12_im[W_WIDTH-1:0],
-                   out_w.w21_re[W_WIDTH-1:0],out_w.w21_im[W_WIDTH-1:0], out_w.w22_re[W_WIDTH-1:0],out_w.w22_im[W_WIDTH-1:0]);
+                   $signed(out_w.w11_re[W_WIDTH-1:0]),$signed(out_w.w11_im[W_WIDTH-1:0]), $signed(out_w.w12_re[W_WIDTH-1:0]),$signed(out_w.w12_im[W_WIDTH-1:0]),
+                   $signed(out_w.w21_re[W_WIDTH-1:0]),$signed(out_w.w21_im[W_WIDTH-1:0]), $signed(out_w.w22_re[W_WIDTH-1:0]),$signed(out_w.w22_im[W_WIDTH-1:0]));
             errors++;
         end else
             $display("S%0d_ON PASS: got \n(%0d,%0d)\n(%0d,%0d)\n(%0d,%0d)\n(%0d,%0d)\nexpected\n(%0d,%0d)\n(%0d,%0d)\n(%0d,%0d)\n(%0d,%0d)", test_num,
                                o_w11_re,o_w11_im, o_w12_re,o_w12_im, o_w21_re,o_w21_im, o_w22_re,o_w22_im,
-                               out_w.w11_re[W_WIDTH-1:0],out_w.w11_im[W_WIDTH-1:0], out_w.w12_re[W_WIDTH-1:0],out_w.w12_im[W_WIDTH-1:0],
-                               out_w.w21_re[W_WIDTH-1:0],out_w.w21_im[W_WIDTH-1:0], out_w.w22_re[W_WIDTH-1:0],out_w.w22_im[W_WIDTH-1:0]);
+                               $signed(out_w.w11_re[W_WIDTH-1:0]),$signed(out_w.w11_im[W_WIDTH-1:0]), $signed(out_w.w12_re[W_WIDTH-1:0]),$signed(out_w.w12_im[W_WIDTH-1:0]),
+                               $signed(out_w.w21_re[W_WIDTH-1:0]),$signed(out_w.w21_im[W_WIDTH-1:0]), $signed(out_w.w22_re[W_WIDTH-1:0]),$signed(out_w.w22_im[W_WIDTH-1:0]));
 
     endtask
     initial begin
