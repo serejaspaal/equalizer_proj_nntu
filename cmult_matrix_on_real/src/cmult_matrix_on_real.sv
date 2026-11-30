@@ -2,7 +2,7 @@ module cmult_matrix_on_real#(
     parameter int DET_WIDTH = 8,
     parameter int M_WIDTH = 8,
     parameter int W_WIDTH = DET_WIDTH+M_WIDTH,
-    parameter int W_CLIP  = 3,
+    parameter int W_CLIP  = 0,
     parameter int USE_DSP_VALUE = 1
 )(
     input logic clk,

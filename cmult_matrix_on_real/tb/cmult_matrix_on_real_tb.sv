@@ -2,36 +2,40 @@
 module cmult_matrix_on_real_tb;
     parameter int DET_WIDTH = 16;
     parameter int M_WIDTH = 16;
-    parameter int W_WIDTH = 29;
-    parameter int W_CLIP  = 3;
+    parameter int W_WIDTH = DET_WIDTH + M_WIDTH;
+    parameter int W_CLIP  = 0;
     parameter int USE_DSP_VALUE = 1;
 
     typedef struct {
-        longint det_inv;
         longint m11_re, m11_im;
         longint m12_re, m12_im;
         longint m21_re, m21_im;
         longint m22_re, m22_im;
-    } cmult_in;
+    } m_matrix_t;
 
     typedef struct {
         longint w11_re, w11_im;
         longint w12_re, w12_im;
         longint w21_re, w21_im;
         longint w22_re, w22_im;
-        int sat_w11_re, sat_w11_im;
-        int sat_w12_re, sat_w12_im;
-        int sat_w21_re, sat_w21_im;
-        int sat_w22_re, sat_w22_im;
-    } cmult_out;
+    } w_matrix_t;
+
+    typedef struct {
+        longint sat_w11_re, sat_w11_im;
+        longint sat_w12_re, sat_w12_im;
+        longint sat_w21_re, sat_w21_im;
+        longint sat_w22_re, sat_w22_im;
+    } w_matrix_sat_t;
 
     import "DPI-C" function void cmult_matrix_on_real(
         input int  DET_WIDTH,
         input int  M_WIDTH,
         input int  W_WIDTH,
         input int  W_CLIP,
-        input  cmult_in  in_data,
-        output cmult_out out_data
+        input longint det_inv,
+        input m_matrix_t in,
+        output w_matrix_t out_w,
+        output w_matrix_sat_t out_sat
     );
 
     logic clk;
@@ -53,7 +57,6 @@ module cmult_matrix_on_real_tb;
     logic o_sat_w22_re, o_sat_w22_im;
 
     int errors = 0;
-    int done_num = 0;
 
     cmult_matrix_on_real #(
         .DET_WIDTH(DET_WIDTH),
@@ -70,42 +73,43 @@ module cmult_matrix_on_real_tb;
     task automatic test(
         input int test_num
     );
-        cmult_in in;
-        cmult_out out;
-        in.det_inv = det_inv;
+        m_matrix_t in;
+        w_matrix_t out_w;
+        w_matrix_sat_t out_sat;
+
         in.m11_re  = i_m11_re;  in.m11_im  = i_m11_im;
         in.m12_re  = i_m12_re;  in.m12_im  = i_m12_im;
         in.m21_re  = i_m21_re;  in.m21_im  = i_m21_im;
         in.m22_re  = i_m22_re;  in.m22_im  = i_m22_im;
 
-        cmult_matrix_on_real(DET_WIDTH, M_WIDTH, W_WIDTH, W_CLIP, in, out);
+        cmult_matrix_on_real(DET_WIDTH, M_WIDTH, W_WIDTH, W_CLIP, det_inv, in, out_w, out_sat);
 
         repeat (1) @(posedge clk);
         #1;
 
-        if (o_sat_w11_re !== out.sat_w11_re[0] || o_sat_w11_im !== out.sat_w11_im[0] ||
-            o_sat_w12_re !== out.sat_w12_re[0] || o_sat_w12_im !== out.sat_w12_im[0] ||
-            o_sat_w21_re !== out.sat_w21_re[0] || o_sat_w21_im !== out.sat_w21_im[0] ||
-            o_sat_w22_re !== out.sat_w22_re[0] || o_sat_w22_im !== out.sat_w22_im[0]) begin
+        if (o_sat_w11_re !== out_sat.sat_w11_re[0] || o_sat_w11_im !== out_sat.sat_w11_im[0] ||
+            o_sat_w12_re !== out_sat.sat_w12_re[0] || o_sat_w12_im !== out_sat.sat_w12_im[0] ||
+            o_sat_w21_re !== out_sat.sat_w21_re[0] || o_sat_w21_im !== out_sat.sat_w21_im[0] ||
+            o_sat_w22_re !== out_sat.sat_w22_re[0] || o_sat_w22_im !== out_sat.sat_w22_im[0]) begin
             $error("S%0d_ON FAIL: sat mismatch, got \n(%0d,%0d)\n(%0d,%0d)\n(%0d,%0d)\n(%0d,%0d)\nexpected\n(%0d,%0d)\n(%0d,%0d)\n(%0d,%0d)\n(%0d,%0d)", test_num,
                    o_sat_w11_re,o_sat_w11_im, o_sat_w12_re,o_sat_w12_im, o_sat_w21_re,o_sat_w21_im, o_sat_w22_re,o_sat_w22_im,
-                   out.sat_w11_re, out.sat_w11_im, out.sat_w12_re, out.sat_w12_im,
-                   out.sat_w21_re, out.sat_w21_im, out.sat_w22_re, out.sat_w22_im);
+                   out_sat.sat_w11_re[0],out_sat.sat_w11_im[0], out_sat.sat_w12_re[0],out_sat.sat_w12_im[0],
+                   out_sat.sat_w21_re[0],out_sat.sat_w21_im[0], out_sat.sat_w22_re[0],out_sat.sat_w22_im[0]);
             errors++;
-        end else if (o_w11_re !== out.w11_re[W_WIDTH-1:0]|| o_w11_im !== out.w11_im[W_WIDTH-1:0] ||
-                     o_w12_re !== out.w12_re[W_WIDTH-1:0]|| o_w12_im !== out.w12_im[W_WIDTH-1:0] ||
-                     o_w21_re !== out.w21_re[W_WIDTH-1:0]|| o_w21_im !== out.w21_im[W_WIDTH-1:0] ||
-                     o_w22_re !== out.w22_re[W_WIDTH-1:0]|| o_w22_im !== out.w22_im[W_WIDTH-1:0]) begin
+        end else if (o_w11_re !== out_w.w11_re[W_WIDTH-1:0] || o_w11_im !== out_w.w11_im[W_WIDTH-1:0] ||
+                     o_w12_re !== out_w.w12_re[W_WIDTH-1:0] || o_w12_im !== out_w.w12_im[W_WIDTH-1:0] ||
+                     o_w21_re !== out_w.w21_re[W_WIDTH-1:0] || o_w21_im !== out_w.w21_im[W_WIDTH-1:0] ||
+                     o_w22_re !== out_w.w22_re[W_WIDTH-1:0] || o_w22_im !== out_w.w22_im[W_WIDTH-1:0]) begin
             $error("S%0d_ON FAIL: got \n(%0d,%0d)\n(%0d,%0d)\n(%0d,%0d)\n(%0d,%0d)\nexpected\n(%0d,%0d)\n(%0d,%0d)\n(%0d,%0d)\n(%0d,%0d)", test_num,
                    o_w11_re,o_w11_im, o_w12_re,o_w12_im, o_w21_re,o_w21_im, o_w22_re,o_w22_im,
-                   out.w11_re[W_WIDTH-1:0], out.w11_im[W_WIDTH-1:0], out.w12_re[W_WIDTH-1:0],out.w12_im[W_WIDTH-1:0],
-                   out.w21_re[W_WIDTH-1:0],out.w21_im[W_WIDTH-1:0], out.w22_re[W_WIDTH-1:0],out.w22_im[W_WIDTH-1:0]);
+                   $signed(out_w.w11_re[W_WIDTH-1:0]),$signed(out_w.w11_im[W_WIDTH-1:0]), $signed(out_w.w12_re[W_WIDTH-1:0]),$signed(out_w.w12_im[W_WIDTH-1:0]),
+                   $signed(out_w.w21_re[W_WIDTH-1:0]),$signed(out_w.w21_im[W_WIDTH-1:0]), $signed(out_w.w22_re[W_WIDTH-1:0]),$signed(out_w.w22_im[W_WIDTH-1:0]));
             errors++;
         end else
             $display("S%0d_ON PASS: got \n(%0d,%0d)\n(%0d,%0d)\n(%0d,%0d)\n(%0d,%0d)\nexpected\n(%0d,%0d)\n(%0d,%0d)\n(%0d,%0d)\n(%0d,%0d)", test_num,
                                o_w11_re,o_w11_im, o_w12_re,o_w12_im, o_w21_re,o_w21_im, o_w22_re,o_w22_im,
-                               out.w11_re[W_WIDTH-1:0],out.w11_im[W_WIDTH-1:0], out.w12_re[W_WIDTH-1:0],out.w12_im[W_WIDTH-1:0],
-                               out.w21_re[W_WIDTH-1:0],out.w21_im[W_WIDTH-1:0], out.w22_re[W_WIDTH-1:0],out.w22_im[W_WIDTH-1:0]);
+                               $signed(out_w.w11_re[W_WIDTH-1:0]),$signed(out_w.w11_im[W_WIDTH-1:0]), $signed(out_w.w12_re[W_WIDTH-1:0]),$signed(out_w.w12_im[W_WIDTH-1:0]),
+                               $signed(out_w.w21_re[W_WIDTH-1:0]),$signed(out_w.w21_im[W_WIDTH-1:0]), $signed(out_w.w22_re[W_WIDTH-1:0]),$signed(out_w.w22_im[W_WIDTH-1:0]));
 
     endtask
     initial begin
