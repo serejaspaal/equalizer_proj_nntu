@@ -38,10 +38,10 @@ module w_matrix_tb;
     } w_matrix_t;
 
     typedef struct {
-        int sat_w11_re, sat_w11_im;
-        int sat_w12_re, sat_w12_im;
-        int sat_w21_re, sat_w21_im;
-        int sat_w22_re, sat_w22_im;
+        longint sat_w11_re, sat_w11_im;
+        longint sat_w12_re, sat_w12_im;
+        longint sat_w21_re, sat_w21_im;
+        longint sat_w22_re, sat_w22_im;
     } w_matrix_sat_t;
 
     import "DPI-C" function void w_matrix(

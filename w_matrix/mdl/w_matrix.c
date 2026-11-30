@@ -34,23 +34,14 @@ void w_matrix(
     m_matrix_sat_t m_sat;
     m_matrix(h, a, a_width, h_width, m_width, m_clip, &m_out, &m_sat);
 
-    cmult_in cm_in = {
+    cmult_matrix_on_real(
+        det_inv_round_width,
+        m_width,
+        w_width,
+        w_clip,
         det_inv_round,
-        m_out.m11_re, m_out.m11_im,
-        m_out.m12_re, m_out.m12_im,
-        m_out.m21_re, m_out.m21_im,
-        m_out.m22_re, m_out.m22_im
-    };
-    cmult_out cm_out;
-    cmult_matrix_on_real(det_inv_round_width, m_width, w_width, w_clip, &cm_in, &cm_out);
-
-    w->w11_re = cm_out.w11_re; w->w11_im = cm_out.w11_im;
-    w->w12_re = cm_out.w12_re; w->w12_im = cm_out.w12_im;
-    w->w21_re = cm_out.w21_re; w->w21_im = cm_out.w21_im;
-    w->w22_re = cm_out.w22_re; w->w22_im = cm_out.w22_im;
-
-    sat->sat_w11_re = cm_out.o_sat_w11_re; sat->sat_w11_im = cm_out.o_sat_w11_im;
-    sat->sat_w12_re = cm_out.o_sat_w12_re; sat->sat_w12_im = cm_out.o_sat_w12_im;
-    sat->sat_w21_re = cm_out.o_sat_w21_re; sat->sat_w21_im = cm_out.o_sat_w21_im;
-    sat->sat_w22_re = cm_out.o_sat_w22_re; sat->sat_w22_im = cm_out.o_sat_w22_im;
+        &m_out,
+        w,
+        sat
+    );
 }
