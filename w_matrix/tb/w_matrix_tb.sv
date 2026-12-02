@@ -353,6 +353,15 @@ module w_matrix_tb;
                         i_w12_re_sync = o_w12_re; i_w12_im_sync = o_w12_im;
                         i_w21_re_sync = o_w21_re; i_w21_im_sync = o_w21_im;
                         i_w22_re_sync = o_w22_re; i_w22_im_sync = o_w22_im;
+
+                        i_a11_re_signed = $signed({1'b0, tests_a[idx].a11[A_WIDTH-1:0]});
+                        i_a11_im_signed = '0;
+                        i_a12_re_signed = $signed(tests_a[idx].a12_re[A_WIDTH-1:0]);
+                        i_a12_im_signed = $signed(tests_a[idx].a12_im[A_WIDTH-1:0]);
+                        i_a21_re_signed = $signed(tests_a[idx].a12_re[A_WIDTH-1:0]);
+                        i_a21_im_signed = -$signed({tests_a[idx].a12_im[A_WIDTH-1], tests_a[idx].a12_im[A_WIDTH-1:0]});
+                        i_a22_re_signed = $signed({1'b0, tests_a[idx].a22[A_WIDTH-1:0]});
+                        i_a22_im_signed = '0;
                     end
 
                     @(posedge clk);
