@@ -31,15 +31,15 @@ module one_block_s_recover #(
 );
 
     localparam int CMULT_WIDTH = W_WIDTH + S_WIDTH + 1;
-    localparam int SUM_WIDTH = CMULT_WIDTH + 1;
+    localparam int RES_WIDTH = CMULT_WIDTH + 1;
 
     logic signed [CMULT_WIDTH-1:0] cmult1_re;
     logic signed [CMULT_WIDTH-1:0] cmult1_im;
     logic signed [CMULT_WIDTH-1:0] cmult2_re;
     logic signed [CMULT_WIDTH-1:0] cmult2_im;
 
-    logic signed [SUM_WIDTH-1:0] sum_re;
-    logic signed [SUM_WIDTH-1:0] sum_im;
+    logic signed [RES_WIDTH-1:0] sum_re;
+    logic signed [RES_WIDTH-1:0] sum_im;
 
     cmult #(
         .A_WIDTH(W_WIDTH),
@@ -104,7 +104,7 @@ module one_block_s_recover #(
     );
 
     round #(
-        .IN_WIDTH(SUM_WIDTH),
+        .IN_WIDTH(RES_WIDTH),
         .OUT_WIDTH(SR_WIDTH),
         .IN_SIGNED(1),
         .CLIP_WIDTH(SR_CLIP)
@@ -116,7 +116,7 @@ module one_block_s_recover #(
     );
 
     round #(
-        .IN_WIDTH(SUM_WIDTH),
+        .IN_WIDTH(RES_WIDTH),
         .OUT_WIDTH(SR_WIDTH),
         .IN_SIGNED(1),
         .CLIP_WIDTH(SR_CLIP)
