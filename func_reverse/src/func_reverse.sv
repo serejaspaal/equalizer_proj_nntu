@@ -7,10 +7,10 @@ module func_reverse #(
     parameter INTRP_WIDTH = 4,
     localparam OUT_WIDTH  = IN_WIDTH + USE_INTRP * INTRP_WIDTH + 1
 )(
-    input  logic                         i_clk,
-    input  logic [IN_WIDTH-1:0]         i_x,
-    output logic [OUT_WIDTH-1:0]        o_result,
-    output logic                        o_inf
+    input  logic                 i_clk,
+    input  logic [IN_WIDTH-1:0]  i_x,
+    output logic [OUT_WIDTH-1:0] o_result,
+    output logic                 o_inf
 );
 
     localparam LUT_AW    = 11;
@@ -54,11 +54,11 @@ module func_reverse #(
                 xfrac_comb[INTRP_WIDTH-1-i] = 1'b0;
     end
 
-    logic [LUT_AW-1:0] r_addr, r_addr1;
+    logic [LUT_AW-1:0]      r_addr, r_addr1;
     logic [INTRP_WIDTH-1:0] r_xfrac;
-    logic [4:0]        s1_k;
-    logic              s1_shift_right;
-    logic              s1_is_zero;
+    logic [4:0]             s1_k;
+    logic                   s1_shift_right;
+    logic                   s1_is_zero;
 
     always_ff @(posedge i_clk) begin
         r_addr         <= addr_comb;
@@ -70,18 +70,20 @@ module func_reverse #(
         s1_is_zero     <= (i_x == 0);
     end
 
-    logic [4:0] s1b_k;
-    logic       s1b_shift_right;
-    logic       s1b_is_zero;
+    logic [4:0]             s1b_k;
+    logic                   s1b_shift_right;
+    logic                   s1b_is_zero;
+    logic [INTRP_WIDTH-1:0] s1b_xfrac;
 
     always_ff @(posedge i_clk) begin
         s1b_k           <= s1_k;
         s1b_shift_right <= s1_shift_right;
         s1b_is_zero     <= s1_is_zero;
+        s1b_xfrac       <= r_xfrac;
     end
 
-    logic [LUT_DW-1:0]              r_a0, r_a1;
-    logic [LUT_DW+INTRP_WIDTH-1:0]  interp;
+    logic [LUT_DW-1:0]             r_a0, r_a1;
+    logic [LUT_DW+INTRP_WIDTH-1:0] interp;
 
     block_ram #(
         .AW (LUT_AW),
@@ -102,17 +104,17 @@ module func_reverse #(
             ) dut2 (
                 .i_a0  (r_a0),
                 .i_a1  (r_a1),
-                .i_xf  (r_xfrac),
+                .i_xf  (s1b_xfrac),
                 .o_res (interp)
             );
         end
     endgenerate
 
-    logic [LUT_DW-1:0]              s2_a0;
-    logic [LUT_DW+INTRP_WIDTH-1:0]  s2_interp;
-    logic [4:0]                     s2_k;
-    logic                           s2_shift_right;
-    logic                           s2_is_zero;
+    logic [LUT_DW-1:0]             s2_a0;
+    logic [LUT_DW+INTRP_WIDTH-1:0] s2_interp;
+    logic [4:0]                    s2_k;
+    logic                          s2_shift_right;
+    logic                          s2_is_zero;
 
     always_ff @(posedge i_clk) begin
         s2_a0          <= r_a0;

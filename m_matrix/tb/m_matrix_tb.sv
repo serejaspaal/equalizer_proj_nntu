@@ -8,32 +8,42 @@ module m_matrix_tb;
     parameter int USE_DSP_VALUE = 1;
 
     typedef struct {
+        longint a11;
+        longint a22;
+        longint a12_re;
+        longint a12_im;
+    } a_matrix_t;
+
+    typedef struct {
         longint h11_re, h11_im;
         longint h12_re, h12_im;
         longint h21_re, h21_im;
         longint h22_re, h22_im;
-        longint a11, a22;
-        longint a12_re, a12_im;
-    } m_matrix_in_t;
+    } h_matrix_t;
 
     typedef struct {
         longint m11_re, m11_im;
         longint m12_re, m12_im;
         longint m21_re, m21_im;
         longint m22_re, m22_im;
-        int     sat_m11_re, sat_m11_im;
-        int     sat_m12_re, sat_m12_im;
-        int     sat_m21_re, sat_m21_im;
-        int     sat_m22_re, sat_m22_im;
-    } m_matrix_out_t;
+    } m_matrix_t;
+
+    typedef struct {
+        int sat_m11_re, sat_m11_im;
+        int sat_m12_re, sat_m12_im;
+        int sat_m21_re, sat_m21_im;
+        int sat_m22_re, sat_m22_im;
+    } m_matrix_sat_t;
 
     import "DPI-C" function void m_matrix(
-        input  m_matrix_in_t  in,
+        input  h_matrix_t     h,
+        input  a_matrix_t     a,
         input  int            a_width,
         input  int            h_width,
         input  int            m_width,
         input  int            m_clip,
-        output m_matrix_out_t out
+        output m_matrix_t     m,
+        output m_matrix_sat_t sat
     );
 
     logic clk = 0;
@@ -56,7 +66,6 @@ module m_matrix_tb;
     logic o_sat_m21_re, o_sat_m21_im;
     logic o_sat_m22_re, o_sat_m22_im;
 
-    // Ожидаемые значения от эталонной модели на Си
     logic signed [M_WIDTH-1:0] exp_m11_re, exp_m11_im;
     logic signed [M_WIDTH-1:0] exp_m12_re, exp_m12_im;
     logic signed [M_WIDTH-1:0] exp_m21_re, exp_m21_im;
@@ -119,36 +128,37 @@ module m_matrix_tb;
     end
 
     localparam int NUM_TESTS = 4;
-    m_matrix_in_t tests[NUM_TESTS];
+    h_matrix_t tests_h[NUM_TESTS];
+    a_matrix_t tests_a[NUM_TESTS];
 
     initial begin
-        tests[0].h11_re = 16'sd256;   tests[0].h11_im = 16'sd0;
-        tests[0].h12_re = 16'sd0;     tests[0].h12_im = 16'sd0;
-        tests[0].h21_re = 16'sd0;     tests[0].h21_im = 16'sd0;
-        tests[0].h22_re = 16'sd256;   tests[0].h22_im = 16'sd0;
-        tests[0].a11    = 16'd32512;  tests[0].a22    = 16'd32512;
-        tests[0].a12_re = 16'sd1280;  tests[0].a12_im = 16'sd3072;
+        tests_h[0].h11_re = 16'sd256;   tests_h[0].h11_im = 16'sd0;
+        tests_h[0].h12_re = 16'sd0;     tests_h[0].h12_im = 16'sd0;
+        tests_h[0].h21_re = 16'sd0;     tests_h[0].h21_im = 16'sd0;
+        tests_h[0].h22_re = 16'sd256;   tests_h[0].h22_im = 16'sd0;
+        tests_a[0].a11    = 16'd32512;  tests_a[0].a22    = 16'd32512;
+        tests_a[0].a12_re = 16'sd1280;  tests_a[0].a12_im = 16'sd3072;
 
-        tests[1].h11_re = 16'sd32767; tests[1].h11_im = 16'sd32767;
-        tests[1].h12_re = 16'sd32767; tests[1].h12_im = 16'sd32767;
-        tests[1].h21_re = 16'sd32767; tests[1].h21_im = 16'sd32767;
-        tests[1].h22_re = 16'sd32767; tests[1].h22_im = 16'sd32767;
-        tests[1].a11    = 16'd65535;  tests[1].a22    = 16'd65535;
-        tests[1].a12_re = 16'sd32767; tests[1].a12_im = 16'sd32767;
+        tests_h[1].h11_re = 16'sd32767; tests_h[1].h11_im = 16'sd32767;
+        tests_h[1].h12_re = 16'sd32767; tests_h[1].h12_im = 16'sd32767;
+        tests_h[1].h21_re = 16'sd32767; tests_h[1].h21_im = 16'sd32767;
+        tests_h[1].h22_re = 16'sd32767; tests_h[1].h22_im = 16'sd32767;
+        tests_a[1].a11    = 16'd65535;  tests_a[1].a22    = 16'd65535;
+        tests_a[1].a12_re = 16'sd32767; tests_a[1].a12_im = 16'sd32767;
 
-        tests[2].h11_re = 16'sd1;     tests[2].h11_im = 16'sd1;
-        tests[2].h12_re = 16'sd1;     tests[2].h12_im = 16'sd1;
-        tests[2].h21_re = 16'sd1;     tests[2].h21_im = 16'sd1;
-        tests[2].h22_re = 16'sd1;     tests[2].h22_im = 16'sd1;
-        tests[2].a11    = 16'd1;      tests[2].a22    = 16'd1;
-        tests[2].a12_re = 16'sd1;     tests[2].a12_im = 16'sd1;
+        tests_h[2].h11_re = 16'sd1;     tests_h[2].h11_im = 16'sd1;
+        tests_h[2].h12_re = 16'sd1;     tests_h[2].h12_im = 16'sd1;
+        tests_h[2].h21_re = 16'sd1;     tests_h[2].h21_im = 16'sd1;
+        tests_h[2].h22_re = 16'sd1;     tests_h[2].h22_im = 16'sd1;
+        tests_a[2].a11    = 16'd1;      tests_a[2].a22    = 16'd1;
+        tests_a[2].a12_re = 16'sd1;     tests_a[2].a12_im = 16'sd1;
 
-        tests[3].h11_re = 16'sd0;     tests[3].h11_im = 16'sd0;
-        tests[3].h12_re = 16'sd0;     tests[3].h12_im = 16'sd0;
-        tests[3].h21_re = 16'sd0;     tests[3].h21_im = 16'sd0;
-        tests[3].h22_re = 16'sd0;     tests[3].h22_im = 16'sd0;
-        tests[3].a11    = 16'd0;      tests[3].a22    = 16'd0;
-        tests[3].a12_re = 16'sd0;     tests[3].a12_im = 16'sd0;
+        tests_h[3].h11_re = 16'sd0;     tests_h[3].h11_im = 16'sd0;
+        tests_h[3].h12_re = 16'sd0;     tests_h[3].h12_im = 16'sd0;
+        tests_h[3].h21_re = 16'sd0;     tests_h[3].h21_im = 16'sd0;
+        tests_h[3].h22_re = 16'sd0;     tests_h[3].h22_im = 16'sd0;
+        tests_a[3].a11    = 16'd0;      tests_a[3].a22    = 16'd0;
+        tests_a[3].a12_re = 16'sd0;     tests_a[3].a12_im = 16'sd0;
     end
 
     int test_idx;
@@ -170,48 +180,51 @@ module m_matrix_tb;
         repeat (2) @(posedge clk);
 
         for (test_idx = 0; test_idx < NUM_TESTS; test_idx++) begin
-            m_matrix_out_t c_out;
+            m_matrix_t     c_m;
+            m_matrix_sat_t c_sat;
 
             @(posedge clk);
-            i_h11_re = tests[test_idx].h11_re[H_WIDTH-1:0];
-            i_h11_im = tests[test_idx].h11_im[H_WIDTH-1:0];
-            i_h12_re = tests[test_idx].h12_re[H_WIDTH-1:0];
-            i_h12_im = tests[test_idx].h12_im[H_WIDTH-1:0];
-            i_h21_re = tests[test_idx].h21_re[H_WIDTH-1:0];
-            i_h21_im = tests[test_idx].h21_im[H_WIDTH-1:0];
-            i_h22_re = tests[test_idx].h22_re[H_WIDTH-1:0];
-            i_h22_im = tests[test_idx].h22_im[H_WIDTH-1:0];
-            i_a11    = tests[test_idx].a11[A_WIDTH-1:0];
-            i_a22    = tests[test_idx].a22[A_WIDTH-1:0];
-            i_a12_re = tests[test_idx].a12_re[A_WIDTH-1:0];
-            i_a12_im = tests[test_idx].a12_im[A_WIDTH-1:0];
+            i_h11_re = tests_h[test_idx].h11_re[H_WIDTH-1:0];
+            i_h11_im = tests_h[test_idx].h11_im[H_WIDTH-1:0];
+            i_h12_re = tests_h[test_idx].h12_re[H_WIDTH-1:0];
+            i_h12_im = tests_h[test_idx].h12_im[H_WIDTH-1:0];
+            i_h21_re = tests_h[test_idx].h21_re[H_WIDTH-1:0];
+            i_h21_im = tests_h[test_idx].h21_im[H_WIDTH-1:0];
+            i_h22_re = tests_h[test_idx].h22_re[H_WIDTH-1:0];
+            i_h22_im = tests_h[test_idx].h22_im[H_WIDTH-1:0];
+            i_a11    = tests_a[test_idx].a11[A_WIDTH-1:0];
+            i_a22    = tests_a[test_idx].a22[A_WIDTH-1:0];
+            i_a12_re = tests_a[test_idx].a12_re[A_WIDTH-1:0];
+            i_a12_im = tests_a[test_idx].a12_im[A_WIDTH-1:0];
 
             m_matrix(
-                tests[test_idx],
+                tests_h[test_idx],
+                tests_a[test_idx],
                 A_WIDTH,
                 H_WIDTH,
                 M_WIDTH,
                 M_CLIP,
-                c_out
+                c_m,
+                c_sat
             );
 
-            exp_m11_re = c_out.m11_re[M_WIDTH-1:0];
-            exp_m11_im = c_out.m11_im[M_WIDTH-1:0];
-            exp_m12_re = c_out.m12_re[M_WIDTH-1:0];
-            exp_m12_im = c_out.m12_im[M_WIDTH-1:0];
-            exp_m21_re = c_out.m21_re[M_WIDTH-1:0];
-            exp_m21_im = c_out.m21_im[M_WIDTH-1:0];
-            exp_m22_re = c_out.m22_re[M_WIDTH-1:0];
-            exp_m22_im = c_out.m22_im[M_WIDTH-1:0];
+            exp_m11_re = c_m.m11_re[M_WIDTH-1:0];
+            exp_m11_im = c_m.m11_im[M_WIDTH-1:0];
+            exp_m12_re = c_m.m12_re[M_WIDTH-1:0];
+            exp_m12_im = c_m.m12_im[M_WIDTH-1:0];
+            exp_m21_re = c_m.m21_re[M_WIDTH-1:0];
+            exp_m21_im = c_m.m21_im[M_WIDTH-1:0];
+            exp_m22_re = c_m.m22_re[M_WIDTH-1:0];
+            exp_m22_im = c_m.m22_im[M_WIDTH-1:0];
 
-            exp_sat_m11_re = c_out.sat_m11_re[0];
-            exp_sat_m11_im = c_out.sat_m11_im[0];
-            exp_sat_m12_re = c_out.sat_m12_re[0];
-            exp_sat_m12_im = c_out.sat_m12_im[0];
-            exp_sat_m21_re = c_out.sat_m21_re[0];
-            exp_sat_m21_im = c_out.sat_m21_im[0];
-            exp_sat_m22_re = c_out.sat_m22_re[0];
-            exp_sat_m22_im = c_out.sat_m22_im[0];
+            exp_sat_m11_re = c_sat.sat_m11_re[0];
+            exp_sat_m11_im = c_sat.sat_m11_im[0];
+            exp_sat_m12_re = c_sat.sat_m12_re[0];
+            exp_sat_m12_im = c_sat.sat_m12_im[0];
+            exp_sat_m21_re = c_sat.sat_m21_re[0];
+            exp_sat_m21_im = c_sat.sat_m21_im[0];
+            exp_sat_m22_re = c_sat.sat_m22_re[0];
+            exp_sat_m22_im = c_sat.sat_m22_im[0];
 
             $display("Running Test %0d...", test_idx);
 

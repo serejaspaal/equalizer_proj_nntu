@@ -2,13 +2,41 @@
 module cmult_matrix_on_real_tb;
     parameter int DET_WIDTH = 16;
     parameter int M_WIDTH = 16;
-    localparam int CMULT_WIDTH = DET_WIDTH+M_WIDTH;
-    parameter int W_WIDTH = CMULT_WIDTH;
-    parameter int W_CLIP = 3;
+    parameter int W_WIDTH = DET_WIDTH + M_WIDTH;
+    parameter int W_CLIP  = 0;
+    parameter int USE_DSP_VALUE = 1;
 
-    localparam int DROP = CMULT_WIDTH - W_WIDTH;
-    localparam signed [W_WIDTH:0] MAXP = (1 <<< (W_WIDTH-1)) - 1;
-    localparam signed [W_WIDTH:0] MINN = -(1 <<< (W_WIDTH-1));
+    typedef struct {
+        longint m11_re, m11_im;
+        longint m12_re, m12_im;
+        longint m21_re, m21_im;
+        longint m22_re, m22_im;
+    } m_matrix_t;
+
+    typedef struct {
+        longint w11_re, w11_im;
+        longint w12_re, w12_im;
+        longint w21_re, w21_im;
+        longint w22_re, w22_im;
+    } w_matrix_t;
+
+    typedef struct {
+        longint sat_w11_re, sat_w11_im;
+        longint sat_w12_re, sat_w12_im;
+        longint sat_w21_re, sat_w21_im;
+        longint sat_w22_re, sat_w22_im;
+    } w_matrix_sat_t;
+
+    import "DPI-C" function void cmult_matrix_on_real(
+        input int  DET_WIDTH,
+        input int  M_WIDTH,
+        input int  W_WIDTH,
+        input int  W_CLIP,
+        input longint det_inv,
+        input m_matrix_t in,
+        output w_matrix_t out_w,
+        output w_matrix_sat_t out_sat
+    );
 
     logic clk;
     logic [DET_WIDTH-1:0] det_inv;
@@ -28,111 +56,62 @@ module cmult_matrix_on_real_tb;
     logic o_sat_w21_re, o_sat_w21_im;
     logic o_sat_w22_re, o_sat_w22_im;
 
+    int errors = 0;
+
     cmult_matrix_on_real #(
         .DET_WIDTH(DET_WIDTH),
         .M_WIDTH(M_WIDTH),
         .W_WIDTH(W_WIDTH),
-        .W_CLIP (W_CLIP)
+        .W_CLIP(W_CLIP),
+        .USE_DSP_VALUE(USE_DSP_VALUE)
     ) dut (.*);
 
 
     initial clk = 0;
     always #5 clk = ~clk;
 
-    logic signed [CMULT_WIDTH-1:0] ref_cmult[7:0];
-    logic signed [W_WIDTH:0] ref_sum[7:0];
-    logic signed [W_WIDTH-1:0] ref_data[7:0];
-    logic signed [W_WIDTH-1:0] ref_data_reg[7:0];
-    logic ref_sat[7:0];
-    logic ref_sat_reg[7:0];
+    task automatic test(
+        input int test_num
+    );
+        m_matrix_t in;
+        w_matrix_t out_w;
+        w_matrix_sat_t out_sat;
 
-    always_ff @(posedge clk) begin
-        ref_cmult[0] <= $signed({1'b0, det_inv}) * i_m11_re;
-        ref_cmult[1] <= $signed({1'b0, det_inv}) * i_m11_im;
-        ref_cmult[2] <= $signed({1'b0, det_inv}) * i_m12_re;
-        ref_cmult[3] <= $signed({1'b0, det_inv}) * i_m12_im;
-        ref_cmult[4] <= $signed({1'b0, det_inv}) * i_m21_re;
-        ref_cmult[5] <= $signed({1'b0, det_inv}) * i_m21_im;
-        ref_cmult[6] <= $signed({1'b0, det_inv}) * i_m22_re;
-        ref_cmult[7] <= $signed({1'b0, det_inv}) * i_m22_im;
-    end
-    always_comb begin
-        for (int i = 0; i < 8; i++) begin
-            if (DROP == 0)
-                ref_sum[i] = $signed(ref_cmult[i][CMULT_WIDTH-1:0]);
-            else
-                ref_sum[i] = $signed(ref_cmult[i][CMULT_WIDTH-1:DROP]) +
-                               $signed({1'b0, ref_cmult[i][DROP-1]});
-        end
-    end
+        in.m11_re  = i_m11_re;  in.m11_im  = i_m11_im;
+        in.m12_re  = i_m12_re;  in.m12_im  = i_m12_im;
+        in.m21_re  = i_m21_re;  in.m21_im  = i_m21_im;
+        in.m22_re  = i_m22_re;  in.m22_im  = i_m22_im;
 
-    always_ff @(posedge clk) begin
-        for (int i = 0; i < 8; i++) begin
-            if (ref_sum[i] > MAXP) begin
-                ref_data[i] <= MAXP[W_WIDTH-1:0];
-                ref_sat[i]  <= 1'b1;
-            end else if (ref_sum[i] < MINN) begin
-                ref_data[i] <= MINN[W_WIDTH-1:0];
-                ref_sat[i]  <= 1'b1;
-            end else begin
-                ref_data[i] <= ref_sum[i][W_WIDTH-1:0];
-                ref_sat[i]  <= 1'b0;
-            end
-        end
-    end
+        cmult_matrix_on_real(DET_WIDTH, M_WIDTH, W_WIDTH, W_CLIP, det_inv, in, out_w, out_sat);
 
-    always_comb begin
-        ref_data_reg = ref_data;
-        ref_sat_reg  = ref_sat;
-    end
+        repeat (1) @(posedge clk);
+        #1;
 
-    int errors = 0;
+        if (o_sat_w11_re !== out_sat.sat_w11_re[0] || o_sat_w11_im !== out_sat.sat_w11_im[0] ||
+            o_sat_w12_re !== out_sat.sat_w12_re[0] || o_sat_w12_im !== out_sat.sat_w12_im[0] ||
+            o_sat_w21_re !== out_sat.sat_w21_re[0] || o_sat_w21_im !== out_sat.sat_w21_im[0] ||
+            o_sat_w22_re !== out_sat.sat_w22_re[0] || o_sat_w22_im !== out_sat.sat_w22_im[0]) begin
+            $error("S%0d_ON FAIL: sat mismatch, got \n(%0d,%0d)\n(%0d,%0d)\n(%0d,%0d)\n(%0d,%0d)\nexpected\n(%0d,%0d)\n(%0d,%0d)\n(%0d,%0d)\n(%0d,%0d)", test_num,
+                   o_sat_w11_re,o_sat_w11_im, o_sat_w12_re,o_sat_w12_im, o_sat_w21_re,o_sat_w21_im, o_sat_w22_re,o_sat_w22_im,
+                   out_sat.sat_w11_re[0],out_sat.sat_w11_im[0], out_sat.sat_w12_re[0],out_sat.sat_w12_im[0],
+                   out_sat.sat_w21_re[0],out_sat.sat_w21_im[0], out_sat.sat_w22_re[0],out_sat.sat_w22_im[0]);
+            errors++;
+        end else if (o_w11_re !== out_w.w11_re[W_WIDTH-1:0] || o_w11_im !== out_w.w11_im[W_WIDTH-1:0] ||
+                     o_w12_re !== out_w.w12_re[W_WIDTH-1:0] || o_w12_im !== out_w.w12_im[W_WIDTH-1:0] ||
+                     o_w21_re !== out_w.w21_re[W_WIDTH-1:0] || o_w21_im !== out_w.w21_im[W_WIDTH-1:0] ||
+                     o_w22_re !== out_w.w22_re[W_WIDTH-1:0] || o_w22_im !== out_w.w22_im[W_WIDTH-1:0]) begin
+            $error("S%0d_ON FAIL: got \n(%0d,%0d)\n(%0d,%0d)\n(%0d,%0d)\n(%0d,%0d)\nexpected\n(%0d,%0d)\n(%0d,%0d)\n(%0d,%0d)\n(%0d,%0d)", test_num,
+                   o_w11_re,o_w11_im, o_w12_re,o_w12_im, o_w21_re,o_w21_im, o_w22_re,o_w22_im,
+                   $signed(out_w.w11_re[W_WIDTH-1:0]),$signed(out_w.w11_im[W_WIDTH-1:0]), $signed(out_w.w12_re[W_WIDTH-1:0]),$signed(out_w.w12_im[W_WIDTH-1:0]),
+                   $signed(out_w.w21_re[W_WIDTH-1:0]),$signed(out_w.w21_im[W_WIDTH-1:0]), $signed(out_w.w22_re[W_WIDTH-1:0]),$signed(out_w.w22_im[W_WIDTH-1:0]));
+            errors++;
+        end else
+            $display("S%0d_ON PASS: got \n(%0d,%0d)\n(%0d,%0d)\n(%0d,%0d)\n(%0d,%0d)\nexpected\n(%0d,%0d)\n(%0d,%0d)\n(%0d,%0d)\n(%0d,%0d)", test_num,
+                               o_w11_re,o_w11_im, o_w12_re,o_w12_im, o_w21_re,o_w21_im, o_w22_re,o_w22_im,
+                               $signed(out_w.w11_re[W_WIDTH-1:0]),$signed(out_w.w11_im[W_WIDTH-1:0]), $signed(out_w.w12_re[W_WIDTH-1:0]),$signed(out_w.w12_im[W_WIDTH-1:0]),
+                               $signed(out_w.w21_re[W_WIDTH-1:0]),$signed(out_w.w21_im[W_WIDTH-1:0]), $signed(out_w.w22_re[W_WIDTH-1:0]),$signed(out_w.w22_im[W_WIDTH-1:0]));
 
-    task check_all(input string label);
-        $display("%s: w11_re=%0d o_w11_im=%0d o_w12_re=%0d o_w12_im=%0d o_w21_re=%0d o_w21_im=%0d o_w22_re=%0d o_w22_im=%0d", label,
-            o_w11_re, o_w11_im, o_w12_re, o_w12_im, o_w21_re, o_w21_im, o_w22_re, o_w22_im);
-        if (o_w11_re !== ref_data_reg[0] || o_sat_w11_re !== ref_sat_reg[0]) begin
-            $error("%s o_w11_re: got (%0d,%0d) exp (%0d,%0d)", label,
-                   o_w11_re, o_sat_w11_re, ref_data_reg[0], ref_sat_reg[0]);
-            errors++;
-        end
-        if (o_w11_im !== ref_data_reg[1] || o_sat_w11_im !== ref_sat_reg[1]) begin
-            $error("%s w11_im: got (%0d,%0d) exp (%0d,%0d)", label,
-                   o_w11_im, o_sat_w11_im, ref_data_reg[1], ref_sat_reg[1]);
-            errors++;
-        end
-        if (o_w12_re !== ref_data_reg[2] || o_sat_w12_re !== ref_sat_reg[2]) begin
-            $error("%s o_w12_re: got (%0d,%0d) exp (%0d,%0d)", label,
-                   o_w12_re, o_sat_w12_re, ref_data_reg[2], ref_sat_reg[2]);
-            errors++;
-        end
-        if (o_w12_im !== ref_data_reg[3] || o_sat_w12_im !== ref_sat_reg[3]) begin
-            $error("%s o_w12_im: got (%0d,%0d) exp (%0d,%0d)", label,
-                   o_w12_im, o_sat_w12_im, ref_data_reg[3], ref_sat_reg[3]);
-            errors++;
-        end
-        if (o_w21_re !== ref_data_reg[4] || o_sat_w21_re !== ref_sat_reg[4]) begin
-            $error("%s o_w21_re: got (%0d,%0d) exp (%0d,%0d)", label,
-                   o_w21_re, o_sat_w21_re, ref_data_reg[4], ref_sat_reg[4]);
-            errors++;
-        end
-        if (o_w21_im !== ref_data_reg[5] || o_sat_w21_im !== ref_sat_reg[5]) begin
-            $error("%s o_w21_im: got (%0d,%0d) exp (%0d,%0d)", label,
-                   o_w21_im, o_sat_w21_im, ref_data_reg[5], ref_sat_reg[5]);
-            errors++;
-        end
-        if (o_w22_re !== ref_data_reg[6] || o_sat_w22_re !== ref_sat_reg[6]) begin
-            $error("%s o_w22_re: got (%0d,%0d) exp (%0d,%0d)", label,
-                   o_w22_re, o_sat_w22_re, ref_data_reg[6], ref_sat_reg[6]);
-            errors++;
-        end
-        if (o_w22_im !== ref_data_reg[7] || o_sat_w22_im !== ref_sat_reg[7]) begin
-            $error("%s o_w22_im: got (%0d,%0d) exp (%0d,%0d)", label,
-                   o_w22_im, o_sat_w22_im, ref_data_reg[7], ref_sat_reg[7]);
-            errors++;
-        end
     endtask
-
     initial begin
     @(posedge clk);
     det_inv = 0;
@@ -141,7 +120,7 @@ module cmult_matrix_on_real_tb;
     i_m21_re = 0; i_m21_im = 0;
     i_m22_re = 0; i_m22_im = 0;
     @(posedge clk);
-
+    test(0);
 
     det_inv = 1;
     i_m11_re = 1; i_m11_im = 1;
@@ -149,7 +128,7 @@ module cmult_matrix_on_real_tb;
     i_m21_re = 1; i_m21_im = 1;
     i_m22_re = 1; i_m22_im = 1;
     @(posedge clk);
-
+    test(1);
 
     det_inv = 1;
     i_m11_re = -1; i_m11_im = -1;
@@ -157,8 +136,7 @@ module cmult_matrix_on_real_tb;
     i_m21_re = -1; i_m21_im = -1;
     i_m22_re = -1; i_m22_im = -1;
     @(posedge clk);
-
-
+    test(2);
 
     det_inv = 256;
     i_m11_re = 32767; i_m11_im = 32767;
@@ -166,8 +144,7 @@ module cmult_matrix_on_real_tb;
     i_m21_re = 32767; i_m21_im = 32767;
     i_m22_re = 32767; i_m22_im = 32767;
     @(posedge clk);
-    check_all("T1");
-
+    test(3);
 
     det_inv = 32768;
     i_m11_re = 256; i_m11_im = 256;
@@ -175,8 +152,7 @@ module cmult_matrix_on_real_tb;
     i_m21_re = 256; i_m21_im = 256;
     i_m22_re = 256; i_m22_im = 256;
     @(posedge clk);
-    check_all("T2");
-
+    test(4);
 
     det_inv = 65535;
     i_m11_re = 32767; i_m11_im = 32767;
@@ -184,8 +160,7 @@ module cmult_matrix_on_real_tb;
     i_m21_re = 32767; i_m21_im = 32767;
     i_m22_re = 32767; i_m22_im = 32767;
     @(posedge clk);
-    check_all("T3");
-
+    test(5);
 
     det_inv = 65535;
     i_m11_re = -32768; i_m11_im = -32768;
@@ -193,8 +168,7 @@ module cmult_matrix_on_real_tb;
     i_m21_re = -32768; i_m21_im = -32768;
     i_m22_re = -32768; i_m22_im = -32768;
     @(posedge clk);
-    check_all("T4");
-
+    test(6);
 
     det_inv = 128;
     i_m11_re = 1; i_m11_im = -1;
@@ -202,8 +176,7 @@ module cmult_matrix_on_real_tb;
     i_m21_re = 1; i_m21_im = -1;
     i_m22_re = 1; i_m22_im = -1;
     @(posedge clk);
-    check_all("T5");
-
+    test(7);
 
     det_inv = 32768;
     i_m11_re = 1; i_m11_im = -1;
@@ -211,8 +184,7 @@ module cmult_matrix_on_real_tb;
     i_m21_re = 1; i_m21_im = -1;
     i_m22_re = 1; i_m22_im = -1;
     @(posedge clk);
-    check_all("T6");
-
+    test(8);
 
     det_inv = 65535;
     i_m11_re = 32767; i_m11_im = -32767;
@@ -220,18 +192,11 @@ module cmult_matrix_on_real_tb;
     i_m21_re = 0; i_m21_im = 0;
     i_m22_re = 0; i_m22_im = 0;
     @(posedge clk);
-    check_all("T7");
-    @(posedge clk);
-    check_all("T8");
-    @(posedge clk);
-    check_all("T9");
-    @(posedge clk);
-    check_all("T10");
+    test(9);
 
     repeat (4) @(posedge clk);
     if (errors == 0) $display("ALL TESTS PASSED");
     else             $display("%0d TESTS FAILED", errors);
-    $finish;
 end
 
 endmodule
