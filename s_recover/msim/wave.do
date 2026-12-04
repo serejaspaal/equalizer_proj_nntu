@@ -33,13 +33,13 @@ add wave -noupdate -radix decimal -label {act s21_im int} /s_recover_tb/o_s21_im
 add wave -noupdate -divider {C model}
 add wave -noupdate -radix decimal -expand -label {exp_pipe[5]} {/s_recover_tb/exp_pipe[5]}
 
-add wave -noupdate -divider {Outputs: fp 18.16}
+add wave -noupdate -divider {Outputs: fp 18.0}
 add wave -noupdate -label {act s11_re fp} /s_recover_tb/o_s11_re_fp
 add wave -noupdate -label {act s11_im fp} /s_recover_tb/o_s11_im_fp
 add wave -noupdate -label {act s21_re fp} /s_recover_tb/o_s21_re_fp
 add wave -noupdate -label {act s21_im fp} /s_recover_tb/o_s21_im_fp
 
-add wave -noupdate -divider {Expected: fp 18.16}
+add wave -noupdate -divider {Expected: fp 18.0}
 add wave -noupdate -label {exp s11_re fp} /s_recover_tb/e_s11_re_fp
 add wave -noupdate -label {exp s11_im fp} /s_recover_tb/e_s11_im_fp
 add wave -noupdate -label {exp s21_re fp} /s_recover_tb/e_s21_re_fp

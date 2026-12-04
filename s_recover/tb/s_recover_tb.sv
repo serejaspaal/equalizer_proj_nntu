@@ -5,14 +5,14 @@ module s_recover_tb;
     localparam int W_WIDTH = 16;
     localparam int S_WIDTH = 16;
     localparam int RES_WIDTH = W_WIDTH + S_WIDTH + 2;
-    localparam int SR_WIDTH = RES_WIDTH;
+    localparam int SR_WIDTH = 18;
     localparam int SR_CLIP = 0;
     localparam int DROP = RES_WIDTH - SR_WIDTH - SR_CLIP;
     localparam int USE_DSP_VALUE = 1;
     
     localparam int FRAC_WIDTH = 8;
     localparam real IN_SCALE = 1.0 * (1 << FRAC_WIDTH);
-    localparam real OUT_SCALE = 1.0 * (1 << (2*FRAC_WIDTH));
+    localparam real OUT_SCALE = 1.0;
     
     localparam int EXP_STAGE = 5;
 
