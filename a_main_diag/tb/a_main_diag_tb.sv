@@ -20,9 +20,12 @@ module a_main_diag_tb;
         longint signed h21_im;
         longint signed h22_re;
         longint signed h22_im;
+    } h_matrix_t;
+
+    typedef struct {
         longint signed c11;
         longint signed c22;
-    } a_matrix_t;
+    } c_matrix_t;
 
     logic clk, rst, valid_in, valid_out;
 
@@ -45,7 +48,8 @@ module a_main_diag_tb;
     ) dut (.*);
 
     import "DPI-C" function void a_main_diag(
-        input a_matrix_t mat,
+        input h_matrix_t h_mat,
+        input c_matrix_t c_mat,
         input int h_width,
         input int c_width,
         input int a_width,
@@ -82,23 +86,26 @@ module a_main_diag_tb;
             end
         end else begin
             begin : c_model
-                a_matrix_t mat;
+                h_matrix_t h_mat;
+                c_matrix_t c_mat;
                 longint c_a11, c_a22;
                 int c_sat_a11, c_sat_a22;
 
-                mat.h11_re = i_h11_re;
-                mat.h11_im = i_h11_im;
-                mat.h12_re = i_h12_re;
-                mat.h12_im = i_h12_im;
-                mat.h21_re = i_h21_re;
-                mat.h21_im = i_h21_im;
-                mat.h22_re = i_h22_re;
-                mat.h22_im = i_h22_im;
-                mat.c11 = i_c11;
-                mat.c22 = i_c22;
+                h_mat.h11_re = i_h11_re;
+                h_mat.h11_im = i_h11_im;
+                h_mat.h12_re = i_h12_re;
+                h_mat.h12_im = i_h12_im;
+                h_mat.h21_re = i_h21_re;
+                h_mat.h21_im = i_h21_im;
+                h_mat.h22_re = i_h22_re;
+                h_mat.h22_im = i_h22_im;
+
+                c_mat.c11 = i_c11;
+                c_mat.c22 = i_c22;
 
                 a_main_diag(
-                    mat,
+                    h_mat,
+                    c_mat,
                     H_WIDTH,
                     C_WIDTH,
                     A_WIDTH,

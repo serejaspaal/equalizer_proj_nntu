@@ -6,16 +6,8 @@ add wave -noupdate -radix binary /a_matrix_tb/rst
 add wave -noupdate -radix binary /a_matrix_tb/i_stb
 add wave -noupdate -radix binary /a_matrix_tb/o_stb
 
-add wave -noupdate -radix binary /a_matrix_tb/rh11r
-add wave -noupdate -radix binary /a_matrix_tb/rh11i
-add wave -noupdate -radix binary /a_matrix_tb/rh12r
-add wave -noupdate -radix binary /a_matrix_tb/rh12i
-add wave -noupdate -radix binary /a_matrix_tb/rh21r
-add wave -noupdate -radix binary /a_matrix_tb/rh21i
-add wave -noupdate -radix binary /a_matrix_tb/rh22r
-add wave -noupdate -radix binary /a_matrix_tb/rh22i
-add wave -noupdate -radix float32 /a_matrix_tb/rc11
-add wave -noupdate -radix float32 /a_matrix_tb/rc22
+add wave -noupdate -radix decimal /a_matrix_tb/h_sample
+add wave -noupdate -radix decimal /a_matrix_tb/c_sample
 
 add wave -noupdate -radix decimal /a_matrix_tb/i_h11_re
 add wave -noupdate -radix decimal /a_matrix_tb/i_h11_im
@@ -40,11 +32,7 @@ add wave -noupdate -radix binary /a_matrix_tb/o_sat_a12_re
 add wave -noupdate -radix binary /a_matrix_tb/o_sat_a12_im
 
 add wave -noupdate -radix decimal /a_matrix_tb/ref_mat
-
-add wave -noupdate -radix decimal /a_matrix_tb/ref_sat_a11
-add wave -noupdate -radix decimal /a_matrix_tb/ref_sat_a22
-add wave -noupdate -radix decimal /a_matrix_tb/ref_sat_a12_re
-add wave -noupdate -radix decimal /a_matrix_tb/ref_sat_a12_im
+add wave -noupdate -radix decimal /a_matrix_tb/ref_sat
 
 add wave -noupdate -radix decimal /a_matrix_tb/sent
 add wave -noupdate -radix decimal /a_matrix_tb/checked

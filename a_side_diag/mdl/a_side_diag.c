@@ -1,18 +1,12 @@
-typedef struct {
-    long long h11_re;
-    long long h11_im;
-    long long h12_re;
-    long long h12_im;
-    long long h21_re;
-    long long h21_im;
-    long long h22_re;
-    long long h22_im;
-} a_matrix_t;
+#include "a_side_diag.h"
 
 void cmult_b_coupl(
-    long long x0, long long y0,
-    long long x1, long long y1,
-    long long *out_re, long long *out_im
+    long long x0,
+    long long y0,
+    long long x1,
+    long long y1,
+    long long *out_re,
+    long long *out_im
 );
 
 long long sum(
@@ -34,7 +28,7 @@ void round(
 );
 
 void a_side_diag(
-    const a_matrix_t *mat,
+    const h_matrix_t *h_mat,
     int h_width,
     int a_width,
     long long *o_a12_re,
@@ -53,14 +47,14 @@ void a_side_diag(
     int udf_re, udf_im;
 
     cmult_b_coupl(
-        mat->h11_re, mat->h11_im,
-        mat->h21_re, mat->h21_im,
+        h_mat->h11_re, h_mat->h11_im,
+        h_mat->h21_re, h_mat->h21_im,
         &cmult_re_1, &cmult_im_1
     );
 
     cmult_b_coupl(
-        mat->h12_re, mat->h12_im,
-        mat->h22_re, mat->h22_im,
+        h_mat->h12_re, h_mat->h12_im,
+        h_mat->h22_re, h_mat->h22_im,
         &cmult_re_2, &cmult_im_2
     );
 
