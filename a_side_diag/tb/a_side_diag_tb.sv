@@ -14,15 +14,15 @@ module a_side_diag_tb;
     localparam int NUM_TESTS = 8;
 
     typedef struct {
-        longint h11_re;
-        longint h11_im;
-        longint h12_re;
-        longint h12_im;
-        longint h21_re;
-        longint h21_im;
-        longint h22_re;
-        longint h22_im;
-    } a_matrix_t;
+        longint signed h11_re;
+        longint signed h11_im;
+        longint signed h12_re;
+        longint signed h12_im;
+        longint signed h21_re;
+        longint signed h21_im;
+        longint signed h22_re;
+        longint signed h22_im;
+    } h_matrix_t;
 
     typedef struct {
         logic [A_WIDTH-1:0] re;
@@ -32,7 +32,7 @@ module a_side_diag_tb;
     } exp_t;
 
     import "DPI-C" function void a_side_diag(
-        input a_matrix_t mat,
+        input h_matrix_t h_mat,
         input int h_width,
         input int a_width,
         output longint o_a12_re,
@@ -98,7 +98,7 @@ module a_side_diag_tb;
 
     always #5 clk = ~clk;
 
-    a_matrix_t test_vectors [NUM_TESTS];
+    h_matrix_t test_vectors [NUM_TESTS];
 
     logic [A_WIDTH-1:0] exp_re_arr [NUM_TESTS];
     logic [A_WIDTH-1:0] exp_im_arr [NUM_TESTS];
@@ -110,12 +110,14 @@ module a_side_diag_tb;
     int exp_idx_pipe [0:EXP_STAGE];
 
     task automatic show_matrix(input int idx);
-        $display("  H[%0d]: h11=(%0d,%0d) h12=(%0d,%0d) h21=(%0d,%0d) h22=(%0d,%0d)",
-                 idx,
-                 test_vectors[idx].h11_re, test_vectors[idx].h11_im,
-                 test_vectors[idx].h12_re, test_vectors[idx].h12_im,
-                 test_vectors[idx].h21_re, test_vectors[idx].h21_im,
-                 test_vectors[idx].h22_re, test_vectors[idx].h22_im);
+        $display(
+            "  H[%0d]: h11=(%0d,%0d) h12=(%0d,%0d) h21=(%0d,%0d) h22=(%0d,%0d)",
+            idx,
+            test_vectors[idx].h11_re, test_vectors[idx].h11_im,
+            test_vectors[idx].h12_re, test_vectors[idx].h12_im,
+            test_vectors[idx].h21_re, test_vectors[idx].h21_im,
+            test_vectors[idx].h22_re, test_vectors[idx].h22_im
+        );
     endtask
 
     always_ff @(posedge clk) begin
@@ -153,63 +155,75 @@ module a_side_diag_tb;
                 cmp_idx = exp_idx_pipe[EXP_STAGE];
 
                 if (valid_out !== 1'b1) begin
-                    $error("ERROR VALID [test %0d]: expected valid_out=1, actual=%0b",
-                           cmp_idx, valid_out);
+                    $error(
+                        "ERROR VALID [test %0d]: expected valid_out=1, actual=%0b",
+                        cmp_idx, valid_out
+                    );
                     show_matrix(cmp_idx);
                     err_inc++;
                 end
 
                 if (a12_re !== exp_pipe[EXP_STAGE].re) begin
-                    $error("ERROR RE [test %0d]: EXPECTED(C)=%0d (0x%0h) ACTUAL(RTL)=%0d (0x%0h)",
-                           cmp_idx,
-                           $signed(exp_pipe[EXP_STAGE].re),
-                           exp_pipe[EXP_STAGE].re,
-                           $signed(a12_re),
-                           a12_re);
+                    $error(
+                        "ERROR RE [test %0d]: EXPECTED(C)=%0d (0x%0h) ACTUAL(RTL)=%0d (0x%0h)",
+                        cmp_idx,
+                        $signed(exp_pipe[EXP_STAGE].re),
+                        exp_pipe[EXP_STAGE].re,
+                        $signed(a12_re),
+                        a12_re
+                    );
                     show_matrix(cmp_idx);
                     err_inc++;
                 end
 
                 if (a12_im !== exp_pipe[EXP_STAGE].im) begin
-                    $error("ERROR IM [test %0d]: EXPECTED(C)=%0d (0x%0h) ACTUAL(RTL)=%0d (0x%0h)",
-                           cmp_idx,
-                           $signed(exp_pipe[EXP_STAGE].im),
-                           exp_pipe[EXP_STAGE].im,
-                           $signed(a12_im),
-                           a12_im);
+                    $error(
+                        "ERROR IM [test %0d]: EXPECTED(C)=%0d (0x%0h) ACTUAL(RTL)=%0d (0x%0h)",
+                        cmp_idx,
+                        $signed(exp_pipe[EXP_STAGE].im),
+                        exp_pipe[EXP_STAGE].im,
+                        $signed(a12_im),
+                        a12_im
+                    );
                     show_matrix(cmp_idx);
                     err_inc++;
                 end
 
                 if (sat_a12_re !== exp_pipe[EXP_STAGE].sat_re) begin
-                    $error("ERROR SAT RE [test %0d]: EXPECTED(C)=%0d ACTUAL(RTL)=%0d",
-                           cmp_idx,
-                           exp_pipe[EXP_STAGE].sat_re,
-                           sat_a12_re);
+                    $error(
+                        "ERROR SAT RE [test %0d]: EXPECTED(C)=%0d ACTUAL(RTL)=%0d",
+                        cmp_idx,
+                        exp_pipe[EXP_STAGE].sat_re,
+                        sat_a12_re
+                    );
                     show_matrix(cmp_idx);
                     err_inc++;
                 end
 
                 if (sat_a12_im !== exp_pipe[EXP_STAGE].sat_im) begin
-                    $error("ERROR SAT IM [test %0d]: EXPECTED(C)=%0d ACTUAL(RTL)=%0d",
-                           cmp_idx,
-                           exp_pipe[EXP_STAGE].sat_im,
-                           sat_a12_im);
+                    $error(
+                        "ERROR SAT IM [test %0d]: EXPECTED(C)=%0d ACTUAL(RTL)=%0d",
+                        cmp_idx,
+                        exp_pipe[EXP_STAGE].sat_im,
+                        sat_a12_im
+                    );
                     show_matrix(cmp_idx);
                     err_inc++;
                 end
 
                 status = (err_inc == 0) ? "PASS" : "FAIL";
 
-                $display("[%0d] RTL: A12 = (%0d,%0d), sat = (%0d,%0d); C: A12 = (%0d,%0d), sat = (%0d,%0d) | %s",
-                         cmp_idx,
-                         $signed(a12_re), $signed(a12_im),
-                         sat_a12_re, sat_a12_im,
-                         $signed(exp_pipe[EXP_STAGE].re),
-                         $signed(exp_pipe[EXP_STAGE].im),
-                         exp_pipe[EXP_STAGE].sat_re,
-                         exp_pipe[EXP_STAGE].sat_im,
-                         status);
+                $display(
+                    "[%0d] RTL: A12 = (%0d,%0d), sat = (%0d,%0d); C: A12 = (%0d,%0d), sat = (%0d,%0d) | %s",
+                    cmp_idx,
+                    $signed(a12_re), $signed(a12_im),
+                    sat_a12_re, sat_a12_im,
+                    $signed(exp_pipe[EXP_STAGE].re),
+                    $signed(exp_pipe[EXP_STAGE].im),
+                    exp_pipe[EXP_STAGE].sat_re,
+                    exp_pipe[EXP_STAGE].sat_im,
+                    status
+                );
             end else if (valid_out === 1'b1) begin
                 $error("ERROR VALID: unexpected valid_out=1 (no expected data)");
                 err_inc++;
@@ -277,8 +291,10 @@ module a_side_diag_tb;
         rst = 1'b1;
 
         $display("A_SIDE_DIAG TESTBENCH");
-        $display("H_WIDTH=%0d  A_WIDTH=%0d  NUM_TESTS=%0d  EXP_STAGE=%0d",
-                 H_WIDTH, A_WIDTH, NUM_TESTS, EXP_STAGE);
+        $display(
+            "H_WIDTH=%0d  A_WIDTH=%0d  NUM_TESTS=%0d  EXP_STAGE=%0d",
+            H_WIDTH, A_WIDTH, NUM_TESTS, EXP_STAGE
+        );
 
         test_vectors[0] = '{0, 0, 0, 0, 0, 0, 0, 0};
 
@@ -323,7 +339,6 @@ module a_side_diag_tb;
             256, 0,
             0, -256
         };
-
 
         test_vectors[7] = '{
             0, 256,
