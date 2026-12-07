@@ -4,8 +4,15 @@ module s_recover_tb;
 
     localparam int W_WIDTH = 16;
     localparam int S_WIDTH = 16;
-    localparam int SR_WIDTH = W_WIDTH + S_WIDTH + 2;
+    localparam int RES_WIDTH = W_WIDTH + S_WIDTH + 2;
+    localparam int SR_WIDTH = 18;
+    localparam int SR_CLIP = 0;
+    localparam int DROP = RES_WIDTH - SR_WIDTH - SR_CLIP;
     localparam int USE_DSP_VALUE = 1;
+    
+    localparam int FRAC_WIDTH = 8;
+    localparam real IN_SCALE = 1.0 * (1 << FRAC_WIDTH);
+    localparam real OUT_SCALE = 1.0;
     
     localparam int EXP_STAGE = 5;
 
@@ -36,15 +43,11 @@ module s_recover_tb;
     } s_vector_t;
 
     typedef struct {
-        longint s11_re;
-        longint s11_im;
-        longint s21_re;
-        longint s21_im;
         int sat_s11_re;
         int sat_s11_im;
         int sat_s21_re;
         int sat_s21_im;
-    } s_rec_t;
+    } s_vector_sat_t;
     
     typedef struct {
         logic [SR_WIDTH-1:0] s11_re;
@@ -63,7 +66,9 @@ module s_recover_tb;
         input int w_width,
         input int s_width,
         input int sr_width,
-        output s_rec_t s_rec
+        input int sr_clip,
+        output s_vector_t s_rec,
+        output s_vector_sat_t s_rec_sat
     );
 
     logic clk;
@@ -102,13 +107,12 @@ module s_recover_tb;
     int err_inc;
     int cmp_idx;
     string status;
-    
-    s_rec_t ref_rec;
 
     s_recover #(
         .W_WIDTH(W_WIDTH),
         .S_WIDTH(S_WIDTH),
         .SR_WIDTH(SR_WIDTH),
+        .SR_CLIP(SR_CLIP),
         .USE_DSP_VALUE(USE_DSP_VALUE)
     ) dut (
         .clk(clk),
@@ -368,50 +372,46 @@ module s_recover_tb;
         end
     end
     
+    real o_s11_re_fp, o_s11_im_fp, o_s21_re_fp, o_s21_im_fp;
+    real e_s11_re_fp, e_s11_im_fp, e_s21_re_fp, e_s21_im_fp;
+    
+    always_comb begin
+        o_s11_re_fp = $itor($signed(o_s11_re)) / OUT_SCALE;
+        o_s11_im_fp = $itor($signed(o_s11_im)) / OUT_SCALE;
+        o_s21_re_fp = $itor($signed(o_s21_re)) / OUT_SCALE;
+        o_s21_im_fp = $itor($signed(o_s21_im)) / OUT_SCALE;
+    
+        e_s11_re_fp = $itor($signed(exp_pipe[EXP_STAGE].s11_re)) / OUT_SCALE;
+        e_s11_im_fp = $itor($signed(exp_pipe[EXP_STAGE].s11_im)) / OUT_SCALE;
+        e_s21_re_fp = $itor($signed(exp_pipe[EXP_STAGE].s21_re)) / OUT_SCALE;
+        e_s21_im_fp = $itor($signed(exp_pipe[EXP_STAGE].s21_im)) / OUT_SCALE;
+    end
+    
     initial begin
-        s_rec_t c_rec;
+        s_vector_t c_rec;
+        s_vector_sat_t c_sat;
         
         clk = 1'b0;
         rst = 1'b1;
         
         $display("S_RECOVER TESTBENCH");
-        $display("W_WIDTH=%0d  S_WIDTH=%0d  SR_WIDTH=%0d  NUM_TESTS=%0d  EXP_STAGE=%0d",
-                 W_WIDTH, S_WIDTH, SR_WIDTH, NUM_TESTS, EXP_STAGE);
+        $display("W_WIDTH=%0d  S_WIDTH=%0d  RES_WIDTH=%0d  SR_WIDTH=%0d  SR_CLIP=%0d  DROP=%0d  NUM_TESTS=%0d  EXP_STAGE=%0d",
+                  W_WIDTH, S_WIDTH, RES_WIDTH, SR_WIDTH, SR_CLIP, DROP, NUM_TESTS, EXP_STAGE);
 
         test_w[0] = '{0, 0, 0, 0, 0, 0, 0, 0};
         test_s[0] = '{0, 0, 0, 0};
 
-        test_w[1] = '{
-            1, 0,
-            0, 0,
-            0, 0,
-            0, 1
-        };
-        test_s[1] = '{10000, 20000, -15000, 25000};
+        test_w[1] = '{256, 0, 0,0, 0,0, -256,0};
+        test_s[1] = '{512,  0, 512,0};
 
-        test_w[2] = '{
-            1, 0,
-            1, 0,
-            1, 0,
-            -1, 0
-        };
-        test_s[2] = '{30000, 0, 25000, 0};
+        test_w[2] = '{256, 0, 0,0, 0,0, -256,0};
+        test_s[2] = '{1536, 0, 1536,0};
 
-        test_w[3] = '{
-             1,  2,
-            -1,  1,
-             2, -1,
-             1,  1
-        };
-        test_s[3] = '{300, 100, 200, -100};
+        test_w[3] = '{0, 256, 0,0, 0,0, 0,-256};
+        test_s[3] = '{512,  0, 512,0};
 
-        test_w[4] = '{
-            -1, 1,
-             0, 0,
-             0, 0,
-            -1, 1
-        };
-        test_s[4] = '{-2000, 3000, 1000, -2000};
+        test_w[4] = '{256, 0, 0,0, 256,0, 0,0};
+        test_s[4] = '{511,  0, 511,0};
 
         test_w[5] = '{
             10000, 0,
@@ -421,8 +421,8 @@ module s_recover_tb;
         };
         test_s[5] = '{20000, 30000, 10000, 10000};
 
-        test_w[6] = '{0, 0, 0, 0, 0, 0, 0, 0};
-        test_s[6] = '{7000, 3000, -4000, 5000};
+        test_w[6] = '{0, 256, 0,0, 0,0, 0,-256};
+        test_s[6] = '{1536, 0, 1536,0};
 
         test_w[7] = '{
             W_MAX, W_MAX,
@@ -447,17 +447,19 @@ module s_recover_tb;
                 W_WIDTH,
                 S_WIDTH,
                 SR_WIDTH,
-                c_rec
+                SR_CLIP,
+                c_rec,
+                c_sat
             );
 
             exp_arr[i].s11_re = c_rec.s11_re[SR_WIDTH-1:0];
             exp_arr[i].s11_im = c_rec.s11_im[SR_WIDTH-1:0];
             exp_arr[i].s21_re = c_rec.s21_re[SR_WIDTH-1:0];
             exp_arr[i].s21_im = c_rec.s21_im[SR_WIDTH-1:0];
-            exp_arr[i].sat_s11_re = c_rec.sat_s11_re[0];
-            exp_arr[i].sat_s11_im = c_rec.sat_s11_im[0];
-            exp_arr[i].sat_s21_re = c_rec.sat_s21_re[0];
-            exp_arr[i].sat_s21_im = c_rec.sat_s21_im[0];
+            exp_arr[i].sat_s11_re = c_sat.sat_s11_re[0];
+            exp_arr[i].sat_s11_im = c_sat.sat_s11_im[0];
+            exp_arr[i].sat_s21_re = c_sat.sat_s21_re[0];
+            exp_arr[i].sat_s21_im = c_sat.sat_s21_im[0];
         end
         
         repeat (3) @(posedge clk);

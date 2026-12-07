@@ -1,58 +1,4 @@
-typedef struct {
-    long long w11_re;
-    long long w11_im;
-    long long w12_re;
-    long long w12_im;
-    long long w21_re;
-    long long w21_im;
-    long long w22_re;
-    long long w22_im;
-} w_matrix_t;
-
-typedef struct {
-    long long s11_re;
-    long long s11_im;
-    long long s21_re;
-    long long s21_im;
-} s_vector_t;
-
-typedef struct {
-    long long s11_re;
-    long long s11_im;
-    long long s21_re;
-    long long s21_im;
-    int sat_s11_re;
-    int sat_s11_im;
-    int sat_s21_re;
-    int sat_s21_im;
-} s_rec_t;
-
-void cmult(
-    long long x0,
-    long long y0, 
-    long long x1,
-    long long y1,
-    long long *out_re,
-    long long *out_im
-);
-
-long long sum(
-    int sign,
-    int sub,
-    long long a,
-    long long b,
-    int *udf
-);
-
-void round(
-    long long i_data,
-    int in_width,
-    int out_width,
-    int in_signed,
-    int clip_width,
-    long long *o_data,
-    int *o_sat
-);
+#include "s_recover.h"
 
 static void one_block_s_recover(
     long long w1_re,
@@ -67,6 +13,7 @@ static void one_block_s_recover(
     int w_width,
     int s_width,
     int sr_width,
+    int sr_clip,
 
     long long *o_s_re,
     long long *o_s_im,
@@ -74,7 +21,7 @@ static void one_block_s_recover(
     int *o_sat_im
 ) {
     int cmult_width = w_width + s_width + 1;
-    int sum_width = cmult_width + 1;
+    int res_width = cmult_width + 1;
 
     long long cmult1_re, cmult1_im;
     long long cmult2_re, cmult2_im;
@@ -87,8 +34,8 @@ static void one_block_s_recover(
     sum_re = sum(1, 0, cmult1_re, cmult2_re, &udf_re);
     sum_im = sum(1, 0, cmult1_im, cmult2_im, &udf_im);
 
-    round(sum_re, sum_width, sr_width, 1, 0, o_s_re, o_sat_re);
-    round(sum_im, sum_width, sr_width, 1, 0, o_s_im, o_sat_im);
+    round(sum_re, res_width, sr_width, 1, sr_clip, o_s_re, o_sat_re);
+    round(sum_im, res_width, sr_width, 1, sr_clip, o_s_im, o_sat_im);
 }
 
 void s_recover(
@@ -97,7 +44,9 @@ void s_recover(
     int w_width,
     int s_width,
     int sr_width,
-    s_rec_t *s_rec
+    int sr_clip,
+    s_vector_t *s_rec,
+    s_vector_sat_t *s_rec_sat
 ) {
     one_block_s_recover(
         w->w11_re, w->w11_im,
@@ -107,8 +56,9 @@ void s_recover(
         w_width,
         s_width,
         sr_width,
+        sr_clip,
         &s_rec->s11_re, &s_rec->s11_im,
-        &s_rec->sat_s11_re, &s_rec->sat_s11_im
+        &s_rec_sat->sat_s11_re, &s_rec_sat->sat_s11_im
     );
 
     one_block_s_recover(
@@ -119,7 +69,8 @@ void s_recover(
         w_width,
         s_width,
         sr_width,
+        sr_clip,
         &s_rec->s21_re, &s_rec->s21_im,
-        &s_rec->sat_s21_re, &s_rec->sat_s21_im
+        &s_rec_sat->sat_s21_re, &s_rec_sat->sat_s21_im
     );
 }
