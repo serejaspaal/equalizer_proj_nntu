@@ -16,6 +16,11 @@ typedef struct {
 } h_matrix_t;
 
 typedef struct {
+    long long c11;
+    long long c22;
+} c_matrix_t;
+
+typedef struct {
     long long m11_re, m11_im;
     long long m12_re, m12_im;
     long long m21_re, m21_im;
