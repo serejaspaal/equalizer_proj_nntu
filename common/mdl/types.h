@@ -2,28 +2,28 @@
 #define TYPES_H
 
 typedef struct {
-    long long all;
+    long long a11;
     long long a22;
-    long long a12_re;
+    long long a11_re;
     long long a12_im;
 } a_matrix_t;
 
 typedef struct {
-    long long hll_re, h11_im;
+    long long h11_re, h11_im;
     long long h12_re, h12_im;
     long long h21_re, h21_im;
     long long h22_re, h22_im;
 } h_matrix_t;
 
 typedef struct {
-    long long mll_re, mll_im;
+    long long m11_re, m11_im;
     long long m12_re, m12_im;
     long long m21_re, m21_im;
     long long m22_re, m22_im;
 } m_matrix_t;
 
 typedef struct {
-    int sat_mll_re, sat_mll_im;
+    int sat_m11_re, sat_m11_im;
     int sat_m12_re, sat_m12_im;
     int sat_m21_re, sat_m21_im;
     int sat_m22_re, sat_m22_im;
@@ -35,8 +35,8 @@ typedef struct {
 } s_vector_t;
 
 typedef struct {
-    int sat_sll_re;
-    int sat_sll_im;
+    int sat_s11_re;
+    int sat_s11_im;
     int sat_s21_re;
     int sat_s21_im;
 } s_vector_sat_t;
