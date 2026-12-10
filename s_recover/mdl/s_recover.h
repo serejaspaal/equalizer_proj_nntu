@@ -1,45 +1,26 @@
 #ifndef S_RECOVER_H
 #define S_RECOVER_H
+#include "../../common/mdl/types.h"
 
-typedef struct {
-    long long w11_re, w11_im;
-    long long w12_re, w12_im;
-    long long w21_re, w21_im;
-    long long w22_re, w22_im;
-} w_matrix_t;
+void one_block_s_recover(
+    long long w1_re,
+    long long w1_im,
+    long long w2_re,
+    long long w2_im,
+    long long s1_re,
+    long long s1_im,
+    long long s2_re,
+    long long s2_im,
 
-typedef struct {
-    long long s11_re, s11_im;
-    long long s21_re, s21_im;
-} s_vector_t;
+    int w_width,
+    int s_width,
+    int sr_width,
+    int sr_clip,
 
-typedef struct {
-    int sat_s11_re;
-    int sat_s11_im;
-    int sat_s21_re;
-    int sat_s21_im;
-} s_vector_sat_t;
-
-void cmult(
-    long long x0, long long y0,
-    long long x1, long long y1,
-    long long *out_re, long long *out_im
-);
-
-long long sum(
-    int sign, int sub,
-    long long a, long long b,
-    int *udf
-);
-
-void round(
-    long long i_data,
-    int in_width,
-    int out_width,
-    int in_signed,
-    int clip_width,
-    long long *o_data,
-    int *o_sat
+    long long *o_s_re,
+    long long *o_s_im,
+    int *o_sat_re,
+    int *o_sat_im
 );
 
 void s_recover(
