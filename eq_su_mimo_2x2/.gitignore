@@ -1,0 +1,12 @@
+eq_su_mimo_2x2*/*
+eq_su_mimo_2x2.xpr
+*.wlf
+*.vstf
+transcript
+msim/*
+!msim/wave.do
+!msim/run.do
+*.jou
+*.log
+*.str
+venv/
