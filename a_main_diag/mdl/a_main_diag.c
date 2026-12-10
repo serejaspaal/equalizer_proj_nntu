@@ -1,4 +1,3 @@
-#include "../../common/mdl/types.h"
 #include "../../lib/common/mdl/lib.h"
 #include "a_main_diag.h"
 

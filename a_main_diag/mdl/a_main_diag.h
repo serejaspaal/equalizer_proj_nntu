@@ -1,3 +1,8 @@
+#ifndef A_MAIN_DIAG_H
+#define A_MAIN_DIAG_H
+
+#include "../../common/mdl/types.h"
+
 void a_main_diag(
     const h_matrix_t *h_mat,
     const c_matrix_t *c_mat,
@@ -10,3 +15,5 @@ void a_main_diag(
     int *o_sat_a11,
     int *o_sat_a22
 );
+
+#endif
