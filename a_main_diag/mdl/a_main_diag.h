@@ -1,7 +1,7 @@
 #ifndef A_MAIN_DIAG_H
 #define A_MAIN_DIAG_H
 
-#include "../../a_matrix/mdl/a_matrix.h"
+#include "../../common/mdl/types.h"
 
 void a_main_diag(
     const h_matrix_t *h_mat,

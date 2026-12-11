@@ -1,24 +1,5 @@
+#include "../../lib/common/mdl/lib.h"
 #include "a_main_diag.h"
-
-long long cmodule(long long i_Re, long long i_Im);
-
-long long sum(
-    int sign,
-    int sub,
-    long long a,
-    long long b,
-    int *udf
-);
-
-void round(
-    long long i_data,
-    int in_width,
-    int out_width,
-    int in_signed,
-    int clip_width,
-    long long *o_data,
-    int *o_sat
-);
 
 void a_main_diag(
     const h_matrix_t *h_mat,
