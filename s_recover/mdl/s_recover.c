@@ -1,6 +1,7 @@
 #include "s_recover.h"
+#include "../../lib/common/mdl/lib.h"
 
-static void one_block_s_recover(
+void one_block_s_recover(
     long long w1_re,
     long long w1_im,
     long long w2_re,
