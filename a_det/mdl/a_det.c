@@ -1,14 +1,6 @@
-long long mult(long long i_a, long long i_b);
-long long cmodule(long long i_Re, long long i_Im);
-long long sum(int sign, int sub, long long a, long long b, int *udf);
-void round(long long i_data, int in_width, int out_width, int in_signed, int clip_width, long long *o_data, int *o_sat);
-
-typedef struct {
-    long long a11;
-    long long a22;
-    long long a12_re;
-    long long a12_im;
-} a_matrix_t;
+#include "../../common/mdl/types.h"
+#include "../../lib/common/mdl/lib.h"
+#include "a_det.h"
 
 long long a_det(
     const a_matrix_t *mat,

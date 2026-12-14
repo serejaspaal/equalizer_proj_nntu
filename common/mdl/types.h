@@ -4,7 +4,7 @@
 typedef struct {
     long long a11;
     long long a22;
-    long long a11_re;
+    long long a12_re;
     long long a12_im;
 } a_matrix_t;
 
