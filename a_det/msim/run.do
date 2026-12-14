@@ -24,4 +24,4 @@ view structure
 view signals
 
 # set required simulation time here
-run 700ns
+run 1100ns
