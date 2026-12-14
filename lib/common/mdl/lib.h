@@ -13,11 +13,11 @@ void cmult(
 );
 
 void cmult_a_real(
-    int a,
-    int x1,
-    int y1,
-    int *out_re,
-    int *out_im
+    long long a,
+    long long x1,
+    long long y1,
+    long long *out_re,
+    long long *out_im
 );
 
 void cmult_a_real_b_coupl(
