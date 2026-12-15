@@ -2,6 +2,11 @@
 #define TYPES_H
 
 typedef struct {
+    long long re;
+    long long im;
+} cmplx;
+
+typedef struct {
     long long a11;
     long long a22;
     long long a12_re;
