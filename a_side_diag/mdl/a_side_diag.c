@@ -1,31 +1,5 @@
+#include "../../lib/common/mdl/lib.h"
 #include "a_side_diag.h"
-
-void cmult_b_coupl(
-    long long x0,
-    long long y0,
-    long long x1,
-    long long y1,
-    long long *out_re,
-    long long *out_im
-);
-
-long long sum(
-    int sign,
-    int sub,
-    long long a,
-    long long b,
-    int *udf
-);
-
-void round(
-    long long i_data,
-    int in_width,
-    int out_width,
-    int in_signed,
-    int clip_width,
-    long long *o_data,
-    int *o_sat
-);
 
 void a_side_diag(
     const h_matrix_t *h_mat,
