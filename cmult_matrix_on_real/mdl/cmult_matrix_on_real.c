@@ -1,4 +1,5 @@
 #include "cmult_matrix_on_real.h"
+#include "../../lib/common/mdl/lib.h"
 
 void cmult_matrix_on_real(
     int   DET_WIDTH,
