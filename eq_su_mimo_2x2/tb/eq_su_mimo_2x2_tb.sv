@@ -19,11 +19,9 @@ module eq_su_mimo_2x2_tb;
     parameter int W_CLIP              = 15;
     parameter int S_WIDTH             = 16;
     parameter int SR_WIDTH            = W_WIDTH + S_WIDTH + 2;
-    parameter int A_LATENCY           = 5;
-    parameter int W_LATENCY           = 11;
 
-    logic clk = 1'b0;
-    logic rst = 1'b0;
+    logic clk   = 1'b0;
+    logic rst   = 1'b0;
     logic i_stb = 1'b0;
 
     logic signed [H_WIDTH-1:0]  i_h11_re, i_h11_im;
@@ -60,9 +58,7 @@ module eq_su_mimo_2x2_tb;
         .W_WIDTH             (W_WIDTH),
         .W_CLIP              (W_CLIP),
         .S_WIDTH             (S_WIDTH),
-        .SR_WIDTH            (SR_WIDTH),
-        .A_LATENCY           (A_LATENCY),
-        .W_LATENCY           (W_LATENCY)
+        .SR_WIDTH            (SR_WIDTH)
     ) dut (
         .*
     );

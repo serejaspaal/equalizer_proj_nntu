@@ -17,8 +17,6 @@ add wave -noupdate /eq_su_mimo_2x2_tb/W_WIDTH
 add wave -noupdate /eq_su_mimo_2x2_tb/W_CLIP
 add wave -noupdate /eq_su_mimo_2x2_tb/S_WIDTH
 add wave -noupdate /eq_su_mimo_2x2_tb/SR_WIDTH
-add wave -noupdate /eq_su_mimo_2x2_tb/A_LATENCY
-add wave -noupdate /eq_su_mimo_2x2_tb/W_LATENCY
 add wave -noupdate /eq_su_mimo_2x2_tb/clk
 add wave -noupdate /eq_su_mimo_2x2_tb/rst
 add wave -noupdate /eq_su_mimo_2x2_tb/i_stb
@@ -46,7 +44,7 @@ add wave -noupdate /eq_su_mimo_2x2_tb/o_sat_s11_im
 add wave -noupdate /eq_su_mimo_2x2_tb/o_sat_s21_re
 add wave -noupdate /eq_su_mimo_2x2_tb/o_sat_s21_im
 TreeUpdate [SetDefaultTree]
-WaveRestoreCursors {{Cursor 1} {296 ns} 0}
+WaveRestoreCursors {{Cursor 1} {561 ns} 0}
 quietly wave cursor active 1
 configure wave -namecolwidth 150
 configure wave -valuecolwidth 100
