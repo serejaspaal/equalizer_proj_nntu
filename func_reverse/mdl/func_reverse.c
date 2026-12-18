@@ -1,10 +1,17 @@
+#include "func_reverse.h"
+
 void linear_intrp(
     long long i_a0,
     long long i_a1,
     long long i_xf,
     int intrp_width,
     long long *o_res
-);
+)
+{
+    long long diff = i_a0 - i_a1;
+    long long corr = i_xf * diff;
+    *o_res = (i_a0 << intrp_width) - corr;
+}
 
 void func_reverse(
     int IN_WIDTH,
@@ -16,7 +23,7 @@ void func_reverse(
     int *o_inf
 )
 {
-    if (i_x == 0){
+    if (i_x == 0) {
         *o_inf = 1;
         *o_result = 0;
         return;
@@ -25,7 +32,7 @@ void func_reverse(
     long long x = i_x & ((1LL << IN_WIDTH) - 1LL);
     int msb_pos = 0;
     int i;
-    for (i = 0; i < IN_WIDTH; i++){
+    for (i = 0; i < IN_WIDTH; i++) {
         if ((x >> i) & 1LL)
             msb_pos = i;
     }
