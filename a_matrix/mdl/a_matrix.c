@@ -1,7 +1,9 @@
-#include "a_matrix.h"
+#include "../../common/mdl/types.h"
+#include "../../lib/common/mdl/lib.h"
 
 #include "../../a_main_diag/mdl/a_main_diag.h"
 #include "../../a_side_diag/mdl/a_side_diag.h"
+#include "a_matrix.h"
 
 void a_matrix(
     const h_matrix_t *h_mat,
