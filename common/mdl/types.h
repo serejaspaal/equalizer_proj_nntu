@@ -40,6 +40,13 @@ typedef struct {
 } m_matrix_sat_t;
 
 typedef struct {
+    int sat_a11;
+    int sat_a22;
+    int sat_a12_re;
+    int sat_a12_im;
+} a_matrix_sat_t;
+
+typedef struct {
     long long s11_re, s11_im;
     long long s21_re, s21_im;
 } s_vector_t;
