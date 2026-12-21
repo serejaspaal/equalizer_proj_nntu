@@ -1,38 +1,9 @@
-void cmult_a_real_b_coupl(long long a, long long x1, long long y1, long long *out_re, long long *out_im);
-void cmult_b_coupl(long long x0, long long y0, long long x1, long long y1, long long *out_re, long long *out_im);
-void cmult_both_coupl(long long x0, long long y0, long long x1, long long y1, long long *out_re, long long *out_im);
-long long sum(int sign, int sub, long long a, long long b, int *udf);
-void round(long long i_data, int in_width, int out_width, int in_signed, int clip_width, long long *o_data, int *o_sat);
+#include "m_matrix.h"
 
-typedef struct {
-    long long a11;
-    long long a22;
-    long long a12_re;
-    long long a12_im;
-} a_matrix_t;
+#include "../../common/mdl/types.h"
+#include "../../lib/common/mdl/lib.h"
 
-typedef struct {
-    long long h11_re, h11_im;
-    long long h12_re, h12_im;
-    long long h21_re, h21_im;
-    long long h22_re, h22_im;
-} h_matrix_t;
-
-typedef struct {
-    long long m11_re, m11_im;
-    long long m12_re, m12_im;
-    long long m21_re, m21_im;
-    long long m22_re, m22_im;
-} m_matrix_t;
-
-typedef struct {
-    int sat_m11_re, sat_m11_im;
-    int sat_m12_re, sat_m12_im;
-    int sat_m21_re, sat_m21_im;
-    int sat_m22_re, sat_m22_im;
-} m_matrix_sat_t;
-
-static void top_block_m_matrix(
+void top_block_m_matrix(
     long long h1_re, long long h1_im,
     long long h2_re, long long h2_im,
     long long a22,
@@ -55,7 +26,7 @@ static void top_block_m_matrix(
     round(sum_im, in_round_width, m_width, 1, m_clip, m_im, sat_im);
 }
 
-static void bot_block_m_matrix(
+void bot_block_m_matrix(
     long long h1_re, long long h1_im,
     long long h2_re, long long h2_im,
     long long a11,
