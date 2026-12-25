@@ -4,7 +4,7 @@ module bot_block_m_matrix #(
     parameter int    A_WIDTH       = 16,
     parameter int    H_WIDTH       = 16,
     parameter int    M_WIDTH       = A_WIDTH + H_WIDTH + 2,
-    parameter int M_CLIP           = 4,
+    parameter int M_CLIP           = 0,
     parameter int USE_DSP_VALUE    = 1
 )(
     input  logic clk,
