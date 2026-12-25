@@ -10,11 +10,11 @@ module w_matrix #(
     parameter int INTRP_WIDTH        = 7,
     parameter int DET_INV_WIDTH      = DET_WIDTH + USE_INTRP * INTRP_WIDTH + 1,
     parameter int DET_INV_ROUND_WIDTH = 40,
-    parameter int DET_INV_CLIP_WIDTH = 3,
-    parameter int M_CLIP             = 10,
+    parameter int DET_INV_CLIP_WIDTH = 0,
+    parameter int M_CLIP             = 0,
     parameter int M_WIDTH            = A_WIDTH + H_WIDTH + 2,
     parameter int W_WIDTH            = DET_INV_ROUND_WIDTH + M_WIDTH,
-    parameter int W_CLIP             = 3
+    parameter int W_CLIP             = 0
 )(
     input  logic clk,
     input  logic rst,

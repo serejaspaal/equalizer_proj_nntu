@@ -1,4 +1,10 @@
 #include "w_matrix.h"
+#include "../../lib/common/mdl/lib.h"
+#include "../../a_det/mdl/a_det.h"
+#include "../../func_reverse/mdl/func_reverse.h"
+#include "../../m_matrix/mdl/m_matrix.h"
+#include "../../cmult_matrix_on_real/mdl/cmult_matrix_on_real.h"
+#include "../../w_matrix/mdl/w_matrix.h"
 
 void w_matrix(
     const h_matrix_t *h,
