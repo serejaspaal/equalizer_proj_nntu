@@ -7,6 +7,7 @@ void a_side_diag(
     const h_matrix_t *h_mat,
     int h_width,
     int a_width,
+    int a_clip,
     long long *o_a12_re,
     long long *o_a12_im,
     int *o_sat_a12_re,

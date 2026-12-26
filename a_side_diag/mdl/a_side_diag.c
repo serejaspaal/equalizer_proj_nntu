@@ -5,6 +5,7 @@ void a_side_diag(
     const h_matrix_t *h_mat,
     int h_width,
     int a_width,
+    int a_clip,
     long long *o_a12_re,
     long long *o_a12_im,
     int *o_sat_a12_re,
@@ -40,7 +41,7 @@ void a_side_diag(
         sum_width,
         a_width,
         1,
-        0,
+        a_clip,
         o_a12_re,
         o_sat_a12_re
     );
@@ -50,7 +51,7 @@ void a_side_diag(
         sum_width,
         a_width,
         1,
-        0,
+        a_clip,
         o_a12_im,
         o_sat_a12_im
     );

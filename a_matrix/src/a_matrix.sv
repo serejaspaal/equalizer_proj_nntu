@@ -3,6 +3,7 @@ module a_matrix #(
     parameter int H_WIDTH = 16,
     parameter int C_WIDTH = 16,
     parameter int A_WIDTH = 2*H_WIDTH + 2,
+    parameter int A_CLIP = 0,
     parameter int POINT_POS = 8,
     parameter int USE_DSP_VALUE = 1    
 )(
@@ -31,6 +32,7 @@ module a_matrix #(
         .H_WIDTH(H_WIDTH), 
         .C_WIDTH(C_WIDTH), 
         .A_WIDTH(A_WIDTH),
+        .A_CLIP(A_CLIP),
         .POINT_POS(POINT_POS),
         .USE_DSP_VALUE(USE_DSP_VALUE)
         ) inst_a_main_diag (
@@ -57,6 +59,7 @@ module a_matrix #(
     a_side_diag #(
         .H_WIDTH(H_WIDTH),
         .A_WIDTH(A_WIDTH),
+        .A_CLIP(A_CLIP),
         .USE_DSP_VALUE(USE_DSP_VALUE)
         ) inst_a_side_diag (
             .clk(clk),
