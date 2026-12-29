@@ -13,7 +13,7 @@ vlog -sv ../../lib/cmult_both_coupl/src/cmult_both_coupl.sv ../../lib/cmult_both
 vlog -sv ../../lib/cmult_a_real/src/cmult_a_real.sv ../../lib/cmult_a_real/mdl/cmult_a_real.c
 
 vlog -sv ../../func_reverse/src/func_reverse.sv ../../func_reverse/mdl/func_reverse.c
-vlog -sv ../../func_reverse/src/linear_intrp.sv ../../func_reverse/mdl/linear_intrp.c
+vlog -sv ../../func_reverse/src/linear_intrp.sv
 vlog -sv ../../func_reverse/src/block_ram.sv
 
 vlog -sv ../../cmult_matrix_on_real/src/cmult_matrix_on_real.sv ../../cmult_matrix_on_real/mdl/cmult_matrix_on_real.c
