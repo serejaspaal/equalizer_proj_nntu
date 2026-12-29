@@ -4,6 +4,7 @@ module a_main_diag #(
     parameter int H_WIDTH = 16,
     parameter int C_WIDTH = 16,
     parameter int A_WIDTH = 2*H_WIDTH + 2,
+    parameter int A_CLIP = 0,
     parameter int POINT_POS = 8,
     parameter int USE_DSP_VALUE = 1    
 )(
@@ -125,7 +126,8 @@ module a_main_diag #(
             round #(
                 .IN_WIDTH(ROUND_IN),
                 .OUT_WIDTH(A_WIDTH),
-                .IN_SIGNED(0)
+                .IN_SIGNED(0),
+                .CLIP_WIDTH(A_CLIP)
             ) inst_round (
                 .clk(clk),
                 .i_data(s2_out[i]),

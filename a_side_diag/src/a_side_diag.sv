@@ -3,6 +3,7 @@
 module a_side_diag #(
     parameter int H_WIDTH = 16,
     parameter int A_WIDTH = 2 * H_WIDTH + 2,
+    parameter int A_CLIP = 0,
     parameter int USE_DSP_VALUE = 1
 )(
     input logic clk,
@@ -134,7 +135,7 @@ module a_side_diag #(
         .IN_WIDTH(SUM_WIDTH),
         .OUT_WIDTH(A_WIDTH),
         .IN_SIGNED(1),
-        .CLIP_WIDTH(0)
+        .CLIP_WIDTH(A_CLIP)
     ) inst_round_re (
         .clk(clk),
         .i_data(sum_re),
@@ -146,7 +147,7 @@ module a_side_diag #(
         .IN_WIDTH(SUM_WIDTH),
         .OUT_WIDTH(A_WIDTH),
         .IN_SIGNED(1),
-        .CLIP_WIDTH(0)
+        .CLIP_WIDTH(A_CLIP)
     ) inst_round_im (
         .clk(clk),
         .i_data(sum_im),

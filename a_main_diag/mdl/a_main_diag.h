@@ -9,6 +9,7 @@ void a_main_diag(
     int h_width,
     int c_width,
     int a_width,
+    int a_clip,
     int point_pos,
     long long *o_a11,
     long long *o_a22,

@@ -9,6 +9,7 @@ void a_matrix(
     int h_width,
     int c_width,
     int a_width,
+    int a_clip,
     int point_pos,
     a_matrix_t *o_mat,
     a_matrix_sat_t *o_sat

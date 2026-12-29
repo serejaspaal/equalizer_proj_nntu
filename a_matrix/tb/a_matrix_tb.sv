@@ -60,6 +60,7 @@ import "DPI-C" function void a_matrix(
     input int h_width,
     input int c_width,
     input int a_width,
+    input int a_clip,
     input int point_pos,
     output a_matrix_t o_mat,
     output a_matrix_sat_t o_sat
@@ -71,6 +72,7 @@ module a_matrix_tb;
     parameter int H_WIDTH = 16;
     parameter int C_WIDTH = 16;
     parameter int A_WIDTH = 2*H_WIDTH + 2;
+    parameter int A_CLIP = 0;
     parameter int POINT_POS = 8;
     parameter int USE_DSP_VALUE = 1;
 
@@ -122,6 +124,39 @@ module a_matrix_tb;
     a_matrix_t ref_mat;
     a_matrix_sat_t ref_sat;
 
+    real i_h11_re_fp, i_h11_im_fp, i_h12_re_fp, i_h12_im_fp;
+    real i_h21_re_fp, i_h21_im_fp, i_h22_re_fp, i_h22_im_fp;
+    real i_c11_fp, i_c22_fp;
+
+    longint signed expected_a11_wave, expected_a22_wave;
+    longint signed expected_a12_re_wave, expected_a12_im_wave;
+    real o_a11_fp, o_a22_fp, o_a12_re_fp, o_a12_im_fp;
+    real expected_a11_fp, expected_a22_fp;
+    real expected_a12_re_fp, expected_a12_im_fp;
+
+    always_comb begin
+        i_h11_re_fp = real'($signed(i_h11_re)) / 256.0;
+        i_h11_im_fp = real'($signed(i_h11_im)) / 256.0;
+        i_h12_re_fp = real'($signed(i_h12_re)) / 256.0;
+        i_h12_im_fp = real'($signed(i_h12_im)) / 256.0;
+        i_h21_re_fp = real'($signed(i_h21_re)) / 256.0;
+        i_h21_im_fp = real'($signed(i_h21_im)) / 256.0;
+        i_h22_re_fp = real'($signed(i_h22_re)) / 256.0;
+        i_h22_im_fp = real'($signed(i_h22_im)) / 256.0;
+        i_c11_fp = real'($unsigned(i_c11)) / 256.0;
+        i_c22_fp = real'($unsigned(i_c22)) / 256.0;
+
+        o_a11_fp = real'($unsigned(o_a11)) / 65536.0;
+        o_a22_fp = real'($unsigned(o_a22)) / 65536.0;
+        o_a12_re_fp = real'($signed(o_a12_re)) / 65536.0;
+        o_a12_im_fp = real'($signed(o_a12_im)) / 65536.0;
+
+        expected_a11_fp = real'(expected_a11_wave) / 65536.0;
+        expected_a22_fp = real'(expected_a22_wave) / 65536.0;
+        expected_a12_re_fp = real'(expected_a12_re_wave) / 65536.0;
+        expected_a12_im_fp = real'(expected_a12_im_wave) / 65536.0;
+    end
+
     initial clk = 1'b0;
     always #5 clk = ~clk;
 
@@ -130,6 +165,7 @@ module a_matrix_tb;
         .H_WIDTH(H_WIDTH),
         .C_WIDTH(C_WIDTH),
         .A_WIDTH(A_WIDTH),
+        .A_CLIP(A_CLIP),
         .POINT_POS(POINT_POS),
         .USE_DSP_VALUE(USE_DSP_VALUE)
     ) dut (
@@ -179,6 +215,10 @@ module a_matrix_tb;
 
         i_c11 = '0;
         i_c22 = '0;
+        expected_a11_wave = 0;
+        expected_a22_wave = 0;
+        expected_a12_re_wave = 0;
+        expected_a12_im_wave = 0;
 
         repeat (10) @(posedge clk);
 
@@ -239,6 +279,7 @@ module a_matrix_tb;
                 H_WIDTH,
                 C_WIDTH,
                 A_WIDTH,
+                A_CLIP,
                 POINT_POS,
                 ref_mat,
                 ref_sat
@@ -319,6 +360,10 @@ module a_matrix_tb;
 
             checked++;
 
+            expected_a11_wave = expected_a11[checked-1];
+            expected_a22_wave = expected_a22[checked-1];
+            expected_a12_re_wave = expected_a12_re[checked-1];
+            expected_a12_im_wave = expected_a12_im[checked-1];
 
             if (o_a11 !== A_WIDTH'(expected_a11[checked-1]) ||
                 o_sat_a11 !== expected_sat_a11[checked-1][0]) begin
